@@ -24,6 +24,8 @@
     "simplify": "SIMPLIFY_REVIEW",
     "bloat": "SIMPLIFY_AUDIT",
     "overengineered": "SIMPLIFY_AUDIT",
-    "debt": "DEBT_LEDGER"
+    "debt": "DEBT_LEDGER",
+    "ux": "UX_REVIEW",
+    "a11y": "UX_REVIEW --focus=a11y"
   }
 }

@@ -42,7 +42,7 @@
     {
       "name": "WRAP",
       "type": "built-in",
-      "description": "Pause the session without promoting anything. Writes the session summary to sessions.jsonl and overwrites last_session.json so the next boot has continuity — that's it. Does not touch task memory, does not run the verify/accept gate, does not write to semantic memory, does not rotate decisions.jsonl. Use this for 'taking a break' / 'stopping for now' — use MEMORY_CONSOLIDATE or TASK_CLOSE when the work is actually confirmed and ready to promote.",
+      "description": "Pause the session without promoting anything. Writes the session summary to sessions.jsonl and overwrites last_session.json (including a `next_action` field: one concrete command or file read, not prose; the next session runs it as its first tool call, EP-99) so the next boot has continuity — that's it. Does not touch task memory, does not run the verify/accept gate, does not write to semantic memory, does not rotate decisions.jsonl. Use this for 'taking a break' / 'stopping for now' — use MEMORY_CONSOLIDATE or TASK_CLOSE when the work is actually confirmed and ready to promote.",
       "usage": "> OS_COMMAND WRAP"
     },
     {
@@ -748,6 +748,27 @@
         "task": {
           "type": "string",
           "required": true
+        }
+      }
+    },
+    {
+      "name": "UX_REVIEW",
+      "skill": "core.ux.sk",
+      "description": "Review UI code for usability, accessibility, copy, and localization defects against core.ux.sk's Build Checklist and WCAG 2.2 AA floors. One line per finding: location, tag (a11y/state/control/copy/load/i18n/dark/paper-cut), evidence label (static = seen in source, needs-render = depends on layout/theme/focus at runtime), fix. Runs accessibility tooling the project already has; never installs any. Closes with counts per tag and the manual checks that remain (keyboard pass, screen reader, zoom, 320px). Never claims WCAG conformance; security, over-engineering and logic bugs are out of scope. Reports findings, applies nothing",
+      "parameters": {
+        "target": {
+          "type": "string"
+        },
+        "focus": {
+          "type": "enum",
+          "values": [
+            "all",
+            "a11y",
+            "heuristics",
+            "copy",
+            "i18n"
+          ],
+          "default": "all"
         }
       }
     }

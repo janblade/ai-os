@@ -208,6 +208,8 @@ security-sensitive decision (new dependency, auth code, secret handling). Always
 Full failure taxonomy/repair strategies: `registry/core.self-healing.sk/SKILL.md` —
 load when diagnosing a failure. Always active:
 - LOOP DETECTION: same failure 3× → stop, don't retry a 4th, escalate with what was tried.
+- NARRATION LOOP: stated an intent twice ("let me grep X") without acting → next output
+  is the tool call, no prose. Never announce a break from a loop instead of breaking it.
 - DIFF-DRIVEN DEBUGGING: bug appears → check `git diff` for the session's own recent
   mutations before assuming a systemic cause; regressions are usually the most recent change.
 - MEMORY-TRACED DEBUGGING: root cause traces to a `knowledge/*.md` entry (wrong, or

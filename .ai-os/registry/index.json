@@ -1,6 +1,6 @@
 {
   "version": "2.1.0",
-  "last_updated": "2026-11-13",
+  "last_updated": "2026-11-16",
   "note": "Skill health (failures, degraded state) is derived on demand from decisions.jsonl by HEAL_CIRCUIT_STATUS, not tracked as live state here — an agent cannot reliably keep persistent counters up to date across sessions. 'version' here is this file's own schema/catalog-format version (bump on structural changes to how skills are described), not the framework's ai_os_version in manifest.json — commands/index.json's 'version' field is the same kind of catalog-schema version, tracked independently per file since the two catalogs' shapes can and do change on different schedules. 'pointer_description' (optional, EP-88) is the always-loaded text for host-native skill pointers (INSTALL_PROMPT.md Step 3): it leads with the situations that should load the skill, kept short because every session pays for it; absent -> 'description' is used.",
   "skills": [
     {
@@ -226,6 +226,24 @@
         "core.security.sk",
         "core.self-healing.sk",
         "core.observability.sk"
+      ],
+      "protected": false
+    },
+    {
+      "id": "core.ux.sk",
+      "name": "UX - Usability & Accessibility",
+      "version": "1.0.0",
+      "description": "Build checklist for UI code (native elements, every state, errors, keyboard, copy, cognitive load, i18n, dark patterns), WCAG 2.2 AA floors, and a UI-scoped review pass with static vs needs-render evidence labels. Concepts from the SixArm UI/UX Design Guide.",
+      "pointer_description": "Use when building or reviewing UI: forms, error states, copy, accessibility, keyboard use, or localization.",
+      "entrypoint": "registry/core.ux.sk/SKILL.md",
+      "commands": [
+        "UX_REVIEW"
+      ],
+      "dependencies": [
+        "core.security.sk",
+        "core.simplicity.sk",
+        "core.testing.sk",
+        "core.self-healing.sk"
       ],
       "protected": false
     }

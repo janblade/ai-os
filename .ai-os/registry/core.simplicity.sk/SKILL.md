@@ -86,7 +86,7 @@ scope negotiation, not a code decision.
 ## Non-Negotiables
 
 Never simplified away, at any level: input validation at trust boundaries, error handling
-that prevents data loss, anything under `rules/security_policy.md`, accessibility basics,
+that prevents data loss, anything under `rules/security_policy.md`, accessibility basics (`core.ux.sk`),
 logging that R13 requires, anything the user explicitly asked for. User restates the fuller
 version after the alternative is named → build it, don't re-argue (R25 covers stating the
 disagreement once, plainly; it does not license repeating it).

@@ -296,6 +296,15 @@ What counts as "the same failure" (EP-91):
 - **Progress is not a loop.** The failure's signature changed — a different error, a
   different test, the same test failing further along — → that is progress; the count
   restarts. A hard problem that keeps moving is left alone.
+- **Narration loop (EP-99).** No failure to count: you keep *saying* you will act ("let me
+  grep X", "OK, let me do it", "I need to break out of this loop") and the action never
+  comes. Common after context compaction, when the last visible text is a statement of
+  intent and the model continues it. Rule: once you have stated an intent, your next output
+  is the tool call itself, with no preamble and no restatement. If you catch a second
+  restatement, drop the plan and make the smallest concrete call that moves it (one `grep`,
+  one file read). Never write "I need to stop looping" instead of acting. This is prose
+  guidance, not enforcement. A host-side repetition penalty or a hook that cuts a turn
+  repeating the same line is the sturdier fix.
 
 ## Repair Protocol
 

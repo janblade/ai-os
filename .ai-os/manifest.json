@@ -26,7 +26,8 @@
     "core.memory.sk",
     "core.planning.sk",
     "core.dev-loop.sk",
-    "core.simplicity.sk"
+    "core.simplicity.sk",
+    "core.ux.sk"
   ],
   "custom_commands": [],
   "tech_stack": {},
