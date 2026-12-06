@@ -91,7 +91,7 @@ log search is the only signal available here (imperfect: it depends on logging h
 actually used a recognizable phrase — treat a miss as "nothing detected," not "confirmed
 nothing to preserve").
 1. Search `decisions.jsonl` (and `decisions.archive.jsonl` if it exists, and `progress.md`'s
-   Evolution Proposal history) for any entry mentioning `KERNEL OVERRIDE` that targets
+   and `progress.archive.md`'s Evolution Proposal history) for any entry mentioning `KERNEL OVERRIDE` that targets
    `BOOT.md`, a `kernel/*` file, or a `rules/*` file.
 2. None found → overwrite these freely with the update source's versions (Addendum content
    from 3a still gets re-inserted regardless).
@@ -137,7 +137,7 @@ front rather than one pair at a time, then apply each merge.
 **Never copy** (project-owned — overwriting these destroys the user's work):
 - `memory/` — Step 2 owns this entirely.
 - `genome/project_genome.json` — the user's own detected genome.
-- `progress.md` — the user's own evolution history.
+- `progress.md` and `progress.archive.md` — the user's own evolution history.
 - `manifest.json` — merge-only, per the note below.
 
 *Note: For `manifest.json`, `registry/index.json`, `commands/index.json`, and `commands/aliases.json`, do not blindly overwrite. Read both the old and new versions, and carefully merge any new configuration keys, framework skills, or new core commands/aliases from the update into the user's existing files to preserve their custom settings, custom skills, and custom aliases. Confirm any new skill IDs present in the update's `registry/index.json` are also added to the user's `manifest.json.installed_skills` array — a skill folder copied to disk but missing from that list won't be treated as installed. Once everything else is merged, set `manifest.json.ai_os_version` to the update source's version — this is the one field that's supposed to change wholesale, not merge.*

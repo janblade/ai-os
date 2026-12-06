@@ -162,6 +162,14 @@ that was rejected, not confirmed; surface it to the user instead if it looks sub
 **Episodic rotation**: after extracting lessons, move the processed `decisions.jsonl` lines
 to `decisions.archive.jsonl` (per `BOOT.md` §9) rather than leaving them to accumulate.
 
+**Progress rotation** (EP-100, run every time, cheap): `progress.md` keeps the 10 newest EP
+sections plus any not yet `APPLIED`/`ROLLED_BACK`. Move every other EP section, whole and
+unchanged, to the end of `progress.archive.md` (create it if missing). Don't read either
+file whole to do this: list headings and `**Status**:` lines with a search, then move by
+line range. The same holds for every read of `progress.md`, `progress.archive.md`,
+`decisions*.jsonl` and `sessions.jsonl`: search, then read the hits. On a local model with
+a 32k–128k window, one whole read can fill it.
+
 **Plan pruning** (run every time, cheap): list `memory/plans/*.md`. Any plan with
 `Status: done` or `Status: abandoned` and a `Created:` date older than the same window
 step 6 of `TASK_CLOSE` uses for `archived_tasks/` (~a few months, archetype-scaled) → fold

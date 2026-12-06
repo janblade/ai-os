@@ -67,7 +67,9 @@ Apply an approved evolution.
 ```
 
 **Procedure:**
-1. Look up proposal by ID in `progress.md`
+1. Look up proposal by ID in `progress.md`: search for `## Evolution Proposal: EP-{n}` and
+   read only that section, never the whole file (EP-100). Not found → search
+   `progress.archive.md` the same way.
 2. Verify status is PROPOSED or explicitly approved by user
 3. **Preserve**: Save current state of affected files (for rollback)
 4. **Apply**: Execute the evolution:
@@ -125,8 +127,9 @@ Show evolution history and pending proposals.
 ```
 
 **Procedure:**
-1. Read `progress.md` for pending proposals
-2. Read `decisions.jsonl` for evolution history
+1. Search `progress.md` for `**Status**:` lines and their EP headings; read only the
+   sections the filter selects, never the whole file (EP-100)
+2. Read the last entries of `decisions.jsonl` for evolution history, not the whole file
 3. Display summary table: ID, Date, Type, Target, Status, Risk
 4. Show statistics: total evolutions, success rate, last evolution
 
@@ -170,7 +173,8 @@ so that cost is paid only when asked for.
 3. Filter to genuine gaps:
    - Capability exists elsewhere, doesn't exist here.
    - Not a deliberate tradeoff this framework already reasoned through — check
-     `progress.md`'s past EPs first; a gap already considered and rejected isn't
+     `progress.md`'s past EPs first, and `progress.archive.md` (keyword search, then read
+     the hits, EP-100); a gap already considered and rejected isn't
      re-proposed without new information (R8, e.g. don't re-propose "always show
      chain-of-thought" against `BOOT.md` §11's host-gated reasoning decision).
 4. Each surviving gap → write a new `EP-{n}` to `progress.md` using `EVOLVE_PROPOSE`'s

@@ -25,6 +25,8 @@ summary so this project stays governed correctly even on hosts that only read th
    own planning-mode hook, outside your control) — don't leave it orphaned: ask the user
    whether to absorb its content into the current task file, then ask before deleting the
    original.
+6. **After context compaction**: re-read your task file before acting. Search
+   `progress.md` and the `.jsonl` logs; never read them whole.
 
 ## Full Protocol
 

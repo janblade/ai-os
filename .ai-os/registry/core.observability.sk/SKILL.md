@@ -73,7 +73,8 @@ Generate a progress report from logs.
 
 **Procedure:**
 1. Read recent entries from `decisions.jsonl`
-2. Read evolution proposals from `progress.md`
+2. Search `progress.md` for the period's EP headings and read only those sections, never
+   the whole file (EP-100)
 3. Summarize:
    - Tasks completed
    - Decisions made (with rationale summaries)

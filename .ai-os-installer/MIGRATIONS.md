@@ -13,6 +13,22 @@ content shipped under a version number that already exists, which by precedent d
 `ai_os_version` — actually reach the users already on that version. A non-idempotent action
 would corrupt a little more on each pass.
 
+## v2.9.2 (cont'd 5) — Bounded log reads for local models
+
+Additive; no version bump.
+
+- **Search-then-read** (EP-100): `EVOLVE_APPLY`, `EVOLVE_STATUS`, `EVOLVE_BENCHMARK` and
+  `REPORT_PROGRESS` search `progress.md` and read only the matching EP sections. Migration
+  action: covered by the Step 3 overwrite of the skill files.
+- **Progress rotation**: `MEMORY_CONSOLIDATE` moves all but the 10 newest EP sections (and
+  any still open) from `progress.md` to `.ai-os/progress.archive.md`. Migration action:
+  none; the next `MEMORY_CONSOLIDATE` creates the archive. Ensure
+  `.ai-os/progress.archive.md` is in the user's `.gitignore` "AI OS Ephemeral Memory" block
+  if `.ai-os/progress.md` already is (add the line only if missing).
+- **Bridge contract item 6**: after compaction, re-read the task file; search the logs,
+  never read them whole. Migration action: ensure the user's bridge file has item 6 (add it
+  after item 5 only if missing; never duplicate).
+
 ## v2.9.2 (cont'd 4) — Narration-loop rule, WRAP next_action
 
 Additive; no version bump.
