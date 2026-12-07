@@ -136,6 +136,7 @@ Review a diff for over-engineering only.
 **Procedure:**
 
 1. Resolve the target — default `git diff` against the merge base of the current branch.
+   The user named a file → review that whole file, changed or not.
 2. Read the changed code *and* what it calls into. A finding that ignores an existing caller
    is a wrong finding.
 3. Emit one line per finding: `<file>:L<line>: <tag> <what to cut>. <replacement>.`

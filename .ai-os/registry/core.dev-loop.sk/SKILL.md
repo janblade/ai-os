@@ -52,7 +52,8 @@ Implement a task with a review pass — independent when possible, self-review w
 1. **Capability check.** Does the current host expose a genuine subagent-dispatch tool
    (e.g. an `Agent`/`Task`-style tool actually present in this session's tool list)? This
    is a real introspection check — confirm the tool is actually available this session,
-   don't assume based on host name alone. Available → Path A. Not available → Path B.
+   don't assume based on host name alone. Available → Path A. Not available, or the user or
+   host disallows subagents → Path B.
 
 2. **Path A — two-stage subagent review** (host supports subagent dispatch):
    a. Dispatch an implementer subagent with the task description, the approved plan from
@@ -108,7 +109,9 @@ caller emits one plain line naming the branch taken (`independent reviewer` /
 **Inputs:** the diff / changed file set, and the task spec — a plan's `## Context`, a
 story's title + `### Acceptance Criteria`, or the original task description. **Never** the
 implementer's reasoning or self-assessment (feeding the reviewer the implementer's
-justification biases it toward agreement instead of independent judgment).
+justification biases it toward agreement instead of independent judgment). Scope the diff
+to this task's files: uncommitted changes that were there before the task are not under
+review, and are not committed, stashed or reverted with it.
 
 **Procedure:**
 1. **Capability check** — same introspection as `DEV_IMPLEMENT_REVIEWED` step 1: is a

@@ -63,7 +63,7 @@ survive intact — only narrative connective tissue and restatement get cut.
 - Risk: {low|medium|high}
 - Rollback Plan: {how to undo}
 - Rules Check: {rules touched, confirm no violations}
-- Status: PROPOSED|APPROVED|APPLIED|ROLLED_BACK|REJECTED
+- **Status**: PROPOSED|APPROVED|APPLIED|ROLLED_BACK|REJECTED
 ```
 
 ### 2. DO — Apply

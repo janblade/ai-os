@@ -13,6 +13,19 @@ content shipped under a version number that already exists, which by precedent d
 `ai_os_version` — actually reach the users already on that version. A non-idempotent action
 would corrupt a little more on each pass.
 
+## v2.9.2 (cont'd 6) — Skill pointer heading, skill fixes, porting rule
+
+Additive; no version bump.
+
+- **Pointer heading** (EP-101): `templates/skill-pointer.md` gains a `# ai-os-{slug}` line.
+  Migration action: none by hand; the updater regenerates marked pointers.
+- **Skill fixes** (EP-102): eight skills and `commands/index.json` descriptions. Migration
+  action: covered by the Step 3 overwrite of the skill files and the command-catalog merge.
+- **R27 Porting From Other Repos, rule consistency** (EP-103): `BOOT.md`, `rules/*.md` and
+  `core.security.sk`. Migration action: covered by the Step 3 overwrite. In the user's
+  bridge file, ensure contract item 1 says R3's four auto-updated `manifest.json` fields are
+  excepted (add it only if missing).
+
 ## v2.9.2 (cont'd 5) — Bounded log reads for local models
 
 Additive; no version bump.

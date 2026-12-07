@@ -19,9 +19,9 @@ AI OS from the very first file.
 
 ## Dependencies
 
-- `infra.sk` — Used for final project scaffolding and CI/CD setup
-- `security.sk` — Security review of the architecture plan
-- `observability.sk` — Decision logging throughout the process
+- `core.infra.sk` — Used for final project scaffolding and CI/CD setup
+- `core.security.sk` — Security review of the architecture plan
+- `core.observability.sk` — Decision logging throughout the process
 
 ## Commands
 
@@ -192,7 +192,7 @@ Identify top 3-5 risks:
 
 On approval, write the full plan (3a feature decomposition + 3b milestones + 3c risks) to
 `memory/plans/<YYYY-MM-DD>-<project-slug>.md` with the same header block
-`core.planning.sk`'s `PLAN_WRITE` step 5 defines (`Branch`, `Created`, `Status`,
+`core.planning.sk`'s `PLAN_WRITE` step 7 defines (`Branch`, `Created`, `Status`,
 `Task file:`) — one standalone dated file, not inlined into task or semantic memory. The
 task file gets the one-line `Active plan:` pointer. This keeps greenfield and in-project
 plans in one predictable place.
@@ -201,13 +201,19 @@ plans in one predictable place.
 
 ### Phase 4: SCAFFOLD — Generate the Project
 
+**This workspace already holds a different project** → ask where the new one goes, scaffold
+there, and skip step 4: the manifest, genome and semantic memory here describe the existing
+project. The plan file and decision log still go here. An open `Active plan:` pointer stays;
+name the new plan to the user instead of adding a second pointer.
+
 Once the plan is approved, execute:
 
 1. **Create directory structure** matching the approved architecture
 2. **Initialize package managers** (npm init, uv init, cargo init, etc.)
 3. **Generate configuration files** (tsconfig, eslint, prettier, etc.)
 4. **Set up the AI OS** — the `.ai-os/` directory is already present, but:
-   - Update `manifest.json` with project name and detected archetype
+   - `manifest.json` still lacks the project name or archetype → kernel space: ask the user
+     for the R3 phrase, or to set the two fields themselves
    - Run perception scan to populate `project_genome.json`
    - Write the architecture decisions to `memory/episodic/decisions.jsonl`
    - Seed `memory/semantic/project_knowledge.md` with the architecture overview

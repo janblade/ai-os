@@ -161,9 +161,11 @@ that was rejected, not confirmed; surface it to the user instead if it looks sub
 
 **Episodic rotation**: after extracting lessons, move the processed `decisions.jsonl` lines
 to `decisions.archive.jsonl` (per `BOOT.md` §9) rather than leaving them to accumulate.
+Processed = promoted, or judged not promotable in this pass. A line you haven't read, or a
+candidate still waiting on the accept gate, stays.
 
-**Progress rotation** (EP-100, run every time, cheap): `progress.md` keeps the 10 newest EP
-sections plus any not yet `APPLIED`/`ROLLED_BACK`. Move every other EP section, whole and
+**Progress rotation** (EP-100, run every time, cheap): `progress.md` keeps the 10 highest-numbered EP
+sections plus any not yet `APPLIED`/`ROLLED_BACK`/`REJECTED`. Move every other EP section, whole and
 unchanged, to the end of `progress.archive.md` (create it if missing). Don't read either
 file whole to do this: list headings and `**Status**:` lines with a search, then move by
 line range. The same holds for every read of `progress.md`, `progress.archive.md`,
@@ -210,7 +212,8 @@ the code may be the thing that's wrong, and that's a finding to surface, not to 
 2. **Verify the claim is actually responsible** before touching anything — re-check it
    against current repo state the same way step 2 of `TASK_CLOSE` verifies a promotion,
    just in reverse: confirm it's now inaccurate, or confirm the bug/reason genuinely traces
-   to following it. Don't amend on a hunch.
+   to following it. Don't amend on a hunch. No entry makes the claim, or the code shows
+   the entry is right → change nothing and tell the user what the code shows.
 3. **Pick the outcome** — these are different, don't default to deletion:
    - **Correct in place**: the claim was accurate once but is now stale (code moved on).
      Update the entry to reflect current reality. Same dedup rule as promotion — edit the

@@ -63,7 +63,7 @@ Scan a specific file for vulnerabilities.
 2. Run all pattern checks (secrets, injection, unsafe functions)
 3. Report findings or "CLEAN — no vulnerabilities detected"
 
-This is the command invoked automatically by the pre-commit security gate.
+`SECURITY_REVIEW_CHANGE` runs this on each changed file.
 
 ---
 
@@ -83,6 +83,8 @@ Dependency vulnerability check.
    - Packages with known CVEs
    - Suspiciously named packages (typosquatting detection)
    - Packages with no recent updates (>2 years)
+   No audit tool or network → label the result "incomplete, unverified" and ask the user
+   about unfamiliar packages (R17); never report it as a passed check
 4. Report findings with severity and recommended actions
 5. If `--fix`: Suggest version upgrades for vulnerable packages
 
@@ -102,9 +104,12 @@ Pre-commit security review of staged or proposed changes.
 3. Check for new dependencies added
 4. Check for permission changes (file mode changes)
 5. Check for new API endpoints or exposed surfaces
-6. Generate change-specific security review
+6. Change includes code from another repo → run the Porting Check (R27,
+   `security_policy.md` LLM03)
+7. Generate change-specific security review
 
-**This command is automatically invoked before any code mutation** per Rule R1.
+**Run this before committing code.** Nothing triggers it automatically. R1's pre-mutation
+review still applies to every write.
 
 ---
 

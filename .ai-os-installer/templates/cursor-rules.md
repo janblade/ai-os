@@ -6,7 +6,8 @@ summary so this project stays governed correctly even on hosts that only read th
 
 ## Minimum Contract (applies even if you never open BOOT.md)
 
-1. **Kernel space is read-only**: never edit `.ai-os/BOOT.md`, `.ai-os/manifest.json`,
+1. **Kernel space is read-only**: never edit `.ai-os/BOOT.md`, `.ai-os/manifest.json`
+   (R3's four auto-updated fields excepted),
    `.ai-os/kernel/`, `.ai-os/rules/`, or `.ai-os/genome/archetypes/` unless the user's
    message contains the literal phrase `KERNEL OVERRIDE AUTHORIZED`.
 2. **Before writing code**: check for hardcoded secrets, obvious injection risk, and

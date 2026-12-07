@@ -38,6 +38,8 @@ Diagnose system issues.
    titles and `### When to Use` lines for one matching this failure's symptom (error
    message, stack trace, or failing command). Match → follow its `### Steps` directly,
    tell the user which playbook matched and why, then skip to step 4. No match → continue.
+   Only a playbook for this specific symptom counts. The general `Bug Fix` playbook fits
+   every bug and calls this command, so it is never the match.
 2. **Framework Diagnosis:** Review `ultimate_rules.md` and `BOOT.md` to ensure you haven't violated any governance constraints.
 3. **Project Diagnosis:** check `git diff` for recent mutations first (R24). If that
    doesn't show the cause, run the Reproduce-First Diagnosis Loop below — no theory about
@@ -312,16 +314,18 @@ When you encounter a persistent failure:
 1. **Check `memory/procedural/playbooks.md` first** — this loop-triggering failure may be
    one it already has the answer to (same check as `HEAL_DIAGNOSE` step 1, restated here
    because this protocol also fires ambiently on loop detection, not only via an explicit
-   `HEAL_DIAGNOSE` invocation). Match → follow its `### Steps`, tell the user which
-   playbook matched, skip the rest of this protocol. No match → continue.
+   `HEAL_DIAGNOSE` invocation). Match → tell the user which playbook matched and skip the
+   rest of this protocol: follow its `### Steps`, or, after a 3rd same failure, propose
+   them and wait (Loop Detection). No match → continue.
 2. Stop the current action chain.
 3. **Tally, then a new hypothesis.** State plainly what the loop consisted of: how many
    edits went to which file(s), how many verification runs, how many times the same
    failure recurred. Then re-read what the failing check actually expects, and consider a
    different file, dependency, or root cause than the ones edited so far. Verify the new
-   hypothesis directly before editing again.
+   hypothesis directly, without editing: read, search, inspect state.
 4. Use your file-reading and search tools to gather broader context.
-5. Attempt an alternative strategy.
+5. Loop Detection fired (same failure 3 times) → stop here: give the user the tally and
+   the new hypothesis, and wait. Otherwise attempt the alternative strategy.
 6. **If the repair is successful**, ask the user: *"I have successfully repaired the
    issue. Would you like me to document this fix in `playbooks.md` so `HEAL_DIAGNOSE` can
    find it automatically next time?"* On yes, append a new `## Playbook: <short

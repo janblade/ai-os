@@ -48,7 +48,7 @@
     {
       "name": "MEMORY_CONSOLIDATE",
       "type": "built-in",
-      "description": "Deliberate promotion pass — invoke this when the work is actually confirmed and ready, not just when you're pausing (see WRAP for that). Extract rules from decisions/episodic logs to semantic memory (verify-before-promote, diff-before-delete, dedup — see core.memory.sk), then archive processed decisions.jsonl entries to decisions.archive.jsonl and sweep tasks/ for orphaned files whose branch no longer exists. On a feature/ticket branch, excludes the active task file entirely (untouched until TASK_CLOSE). On a protected branch (main/master/develop/release), the task file there is rolling working memory, not a ticket file — apply the same verify/accept gate as TASK_CLOSE to its contents, promote what qualifies, then clear it (don't archive it as if a ticket finished). Also writes the session summary to sessions.jsonl and overwrites last_session.json.",
+      "description": "Deliberate promotion pass — invoke this when the work is actually confirmed and ready, not just when you're pausing (see WRAP for that). Extract rules from decisions/episodic logs to semantic memory (verify-before-promote, diff-before-delete, dedup — see core.memory.sk), then archive processed decisions.jsonl entries to decisions.archive.jsonl and sweep tasks/ for orphaned files whose branch no longer exists. On a feature/ticket branch, excludes the active task file entirely (untouched until TASK_CLOSE). On a protected branch (main/master/develop/release), the task file there is rolling working memory, not a ticket file — apply the same verify/accept gate as TASK_CLOSE to its contents, promote what qualifies, then remove only the promoted or resolved entries (never clear the file, don't archive it as if a ticket finished). Also writes the session summary to sessions.jsonl and overwrites last_session.json.",
       "usage": "> OS_COMMAND MEMORY_CONSOLIDATE"
     },
     {
@@ -82,7 +82,7 @@
     {
       "name": "SECURITY_SCAN_FILE",
       "skill": "core.security.sk",
-      "description": "Security review on a specific file",
+      "description": "Review one named file for vulnerabilities: secrets, injection, unsafe functions",
       "parameters": {
         "file": {
           "type": "string",
@@ -169,7 +169,7 @@
     {
       "name": "INFRA_DIAGNOSE",
       "skill": "core.infra.sk",
-      "description": "Deep project diagnostic",
+      "description": "Deep diagnostic of the project as a whole (structure, config, dependencies, build) -- for one specific failure use HEAL_DIAGNOSE",
       "parameters": {
         "focus": {
           "type": "string",
@@ -562,7 +562,7 @@
     {
       "name": "HEAL_DIAGNOSE",
       "skill": "core.self-healing.sk",
-      "description": "Diagnose system issues",
+      "description": "Find the root cause of a bug, error or failing command -- in the project or in the framework -- before any fix",
       "parameters": {
         "scope": {
           "type": "enum",

@@ -25,7 +25,9 @@ Execute test suites with structured output.
 ```
 
 **Procedure:**
-1. Detect test framework from project genome (Jest, pytest, cargo test, go test, etc.)
+1. Detect test framework from project genome (Jest, pytest, cargo test, go test, etc.).
+   Genome empty → read the README's test command, CI config and the test files' imports;
+   don't assume pytest because the project is Python.
 2. Build the appropriate test command. The genome's `environment_facts` has an entry for
    running tests here → use that form; it was learned by running them
    (`core.infra.sk`, Environment Facts). Otherwise:
@@ -34,11 +36,13 @@ Execute test suites with structured output.
    | Jest | `npx jest [--testPathPattern=<filter>]` |
    | Vitest | `npx vitest run [--reporter=verbose]` |
    | pytest | `python -m pytest [-k <filter>] [--tb=short]` |
+   | unittest | `python -m unittest discover -s tests [-k <filter>]` |
    | cargo test | `cargo test [<filter>]` |
    | go test | `go test ./... [-run <filter>]` |
    | JUnit | `./gradlew test [--tests <filter>]` |
 3. Execute and capture output
-4. Parse results into structured format: total, passed, failed, skipped, duration
+4. Parse results into structured format: total, passed, failed, skipped, duration. Zero
+   tests run is a wrong command, never a pass: fix the invocation and run again
 5. Log test results in `memory/episodic/decisions.jsonl` if failures detected
 
 ---
@@ -52,7 +56,9 @@ Generate and analyze coverage reports.
 ```
 
 **Procedure:**
-1. Run tests with coverage enabled (framework-specific flags)
+1. Run tests with coverage enabled (framework-specific flags). Coverage tool not installed
+   → say so and report only what was measured another way (Python: stdlib `trace`, lines
+   only); don't install one unasked
 2. Parse coverage output for: line coverage, branch coverage, function coverage
 3. Identify uncovered files and functions
 4. If `--threshold` specified: Compare against threshold, report pass/fail
@@ -70,7 +76,8 @@ AI-assisted test generation for uncovered code.
 
 **Procedure:**
 1. Read the target source file
-2. Load testing patterns from `memory/semantic/patterns.json`
+2. Load testing patterns from `memory/semantic/patterns.json`; empty → use the nearest
+   existing tests as the pattern
 3. Identify untested functions, branches, and edge cases
 4. Generate test file following project conventions:
    - Match existing test naming pattern

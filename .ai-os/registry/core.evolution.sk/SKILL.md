@@ -16,7 +16,7 @@ reviewed, verified, and logged according to the PDCA cycle.
 
 ## Dependencies
 
-- `observability.sk` — Required for decision logging and audit trail
+- `core.observability.sk` — Required for decision logging and audit trail
 
 ## Commands
 
@@ -75,7 +75,8 @@ Apply an approved evolution.
 4. **Apply**: Execute the evolution:
    - For `skill_create`: Create new `.sk/` directory with SKILL.md, update `registry/index.json`
    - For `skill_update`: Modify the target SKILL.md
-   - For `command_create`/`command_update`: Update `commands/index.json`
+   - For `command_create`/`command_update`: Update `commands/index.json` (an alias:
+     `commands/aliases.json`)
    - For `workflow_optimization`: Update `memory/procedural/workflows.json`
    - For `memory_update`: Update target memory file
 5. **Verify**: Run integrity check:
@@ -112,7 +113,8 @@ Revert a previously applied evolution.
 1. Look up evolution by ID — must have status APPLIED
 2. Restore preserved pre-evolution state
 3. Run integrity check
-4. Update status to ROLLED_BACK
+4. Update status to ROLLED_BACK. If applying it raised `total_evolutions`, lower it by one
+   and set `last_evolution` to the newest EP still APPLIED
 5. Log rollback in `decisions.jsonl`
 6. Report result
 

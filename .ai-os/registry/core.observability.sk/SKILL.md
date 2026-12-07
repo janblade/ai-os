@@ -81,7 +81,9 @@ Generate a progress report from logs.
    - Evolutions proposed/applied
    - Security scans run and findings
    - Open items and next steps
-4. Update `progress.md` with the report
+4. Show the report to the user. Write it to `progress.md` only if asked, as one
+   `## Progress Report` section that replaces the previous one; rotation moves only EP
+   sections, so appended reports would pile up
 
 ---
 
