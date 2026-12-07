@@ -222,10 +222,16 @@ applied evolution in this repo — the documented tail of `EVOLVE_APPLY` step 6.
      `total_evolutions` incremented once per APPLIED EP that touched `.ai-os/` payload —
      an installer-doc-only or `README.md`-only EP consumes an EP-ID without bumping the
      counter (EP-45/47/62 precedent).
-3. **Version.** Bump `manifest.json.ai_os_version` (and the README footer) **only if an EP
-   explicitly calls for it.** Additive skill/command/memory content does not bump it
-   (EP-43 / EP-58..61 precedent); a change to a kernel contract or anything that alters
-   compatibility for an installed project does.
+3. **Version.** One bump per `PUBLISH`, not per EP (EP-104). Releasing without publishing →
+   leave it. About to publish → one bump for everything since the last publish, at the
+   highest level that applies:
+   - patch: fixes and wording only;
+   - minor: a new rule, skill, command or behaviour;
+   - major: an existing install would break or need manual work.
+
+   Change `manifest.json.ai_os_version`, both version strings in `BOOT.md` (kernel space:
+   ask the user for the R3 phrase), the README footer, and give the version its own
+   `MIGRATIONS.md` section. No new `(cont'd)` sections.
 4. **Gate.** R9 clean-tree-before-self-modification (already satisfied if step 1 passed);
    R20 — never `--force`, hard-reset, or discard uncommitted work without explicit
    confirmation; `evolution_policy.md`'s 5-evolutions-per-conversation soft cap — if this
@@ -259,6 +265,8 @@ via `INSTALL_PROMPT.md` Step 4's existing rules, reused rather than duplicated.
 1. **Precondition.** Only run after the change(s) being shipped are already committed in
    this (private) repo via `RELEASE`. `PUBLISH` ships the current committed state — it
    does not commit new work here, and does not touch this repo's own git history.
+   After steps 2-4: the payload differs from the public repo's `main` but
+   `ai_os_version` is the same → stop and do `RELEASE` step 3 first (EP-104).
 2. **Fresh clone.** Clone the public `ai-os` repo into a scratch temp directory. Always
    start from a fresh clone — no persistent local copy to keep in sync or accidentally
    hand-edit between runs.

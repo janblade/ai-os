@@ -11,11 +11,13 @@ section **newer than or equal to** the user's current version, so the current ve
 section re-runs on every update. That walk is what lets a `(cont'd)` section — additive
 content shipped under a version number that already exists, which by precedent doesn't bump
 `ai_os_version` — actually reach the users already on that version. A non-idempotent action
-would corrupt a little more on each pass.
+would corrupt a little more on each pass. From v2.10.0 every publish gets its own version, so
+no new `(cont'd)` sections are added (EP-104).
 
-## v2.9.2 (cont'd 6) — Skill pointer heading, skill fixes, porting rule
+## v2.10.0 — Porting rule (R27), rule consistency, skill fixes
 
-Additive; no version bump.
+First published as v2.9.2 (cont'd 6). Minor bump because R27 is a new BLOCKING rule.
+Migration action: ensure `manifest.json.ai_os_version` is `2.10.0`.
 
 - **Pointer heading** (EP-101): `templates/skill-pointer.md` gains a `# ai-os-{slug}` line.
   Migration action: none by hand; the updater regenerates marked pointers.

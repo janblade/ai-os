@@ -208,4 +208,4 @@ MaiKS commands can be invoked with **natural language** — you don't need exact
 
 ---
 
-*MaiKS v2.9.2*
+*MaiKS v2.10.0*
