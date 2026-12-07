@@ -36,6 +36,17 @@ Net effect: boot costs roughly **5,500–6,500 tokens** at v2.9.2 (characters ÷
 
 **Claude Code loads it differently.** There, `CLAUDE.md` imports `BOOT.md`, so the host itself loads it whole at session start and again after compaction. A `SessionStart`/`SubagentStart` hook adds the rules digest and the task file, at most about 2,400 tokens. Both are paid again for **every dispatched subagent**, because subagents inherit none of the parent's context; Explore and Plan agents skip `CLAUDE.md` and get only the hook's part. The full `rules/ultimate_rules.md` loads on demand, as on every other host. (Up to v2.10.0 the hook tried to inject all of it, about 35,000 characters, and Claude Code cuts hook context at 10,000, so most of it never arrived.) To spend less, narrow the `SubagentStart` matcher in `.claude/settings.json`.
 
+**What loads by itself, per host.** Every host gets the short contract in its bridge file. The rest depends on the host's hooks:
+
+| Host | Session start | Subagents | After compaction |
+|---|---|---|---|
+| Claude Code | `BOOT.md`, task file | `BOOT.md` and task file; Explore and Plan get the rules digest and task file | Reloaded |
+| GitHub Copilot | `BOOT.md`, task file | Rules digest and task file; nothing for the built-in `general-purpose` agent | Not reloaded; contract item 6 asks the agent to re-read |
+| Codex (optional add-on) | `BOOT.md`, full rules, task file | Same | Reloaded |
+| Cursor, Windsurf, Gemini, others | Contract only; the agent is asked to read `BOOT.md` | Depends on the host | Contract item 6 |
+
+Only the Claude Code row was tested in the real host (compaction excepted). The others follow each host's documentation; the Copilot and Codex commands were run on their own, outside the host.
+
 **Runtime cost control is a different layer.** Everything above is about what this framework itself adds to context. What a session spends *while working* — tool definitions re-sent on every request, turns stuck in a failure loop — is controlled at the host's hook level, which this framework does not implement. [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) (Microsoft Research / UC Berkeley, Apache-2.0) does: it prunes tools a repository never uses and has a judged loop guard, and reports 18–31% lower mean cost on SWE-Bench tasks in its own paper. The two can be installed side by side. What follows was read from its source (commit `a345a9d`, 2026-11-15) and **has not been tested together with this framework**:
 - On Claude Code its pruning never removes `Agent`, `Task`, `Skill`, `AskUserQuestion` or `ToolSearch`, so subagent review (`core.dev-loop.sk`) and the native skill pointers are not affected.
 - On Codex it can switch off the `collaboration` capability package after enough sessions in which it went unused. That would drop the Review Pass to its same-agent fallback without saying so. Set `toolprune_protect=collaboration` in its config to prevent that.
@@ -115,7 +126,7 @@ your-project/
     │                                #    (hooks, kernel-edit prompts) and .claude/skills/ai-os-*/
     ├── .windsurfrules               # ...if using Windsurf
     ├── .cursor/rules/ai-os.mdc      # ...if using Cursor (alwaysApply: true frontmatter)
-    ├── .github/copilot-instructions.md # ...if using GitHub Copilot
+    ├── .github/copilot-instructions.md # ...if using GitHub Copilot, plus .github/hooks/ai-os.json
     └── .agents/AGENTS.md            # ...if using Antigravity/Gemini
 ```
 
@@ -208,4 +219,4 @@ MaiKS commands can be invoked with **natural language** — you don't need exact
 
 ---
 
-*MaiKS v2.11.0*
+*MaiKS v2.12.0*

@@ -14,6 +14,14 @@ content shipped under a version number that already exists, which by precedent d
 would corrupt a little more on each pass. From v2.10.0 every publish gets its own version, so
 no new `(cont'd)` sections are added (EP-104).
 
+## v2.12.0 — GitHub Copilot hook
+
+Migration action: ensure `manifest.json.ai_os_version` is `2.12.0`.
+
+- **Copilot hook** (EP-110): new `templates/copilot-hooks.json`; `session-start-hook.sh` takes
+  an optional second argument, `copilot`. Migration action: run the `UPDATE_PROMPT.md` Step 5
+  Copilot check; the script is covered by the Step 3 copy of `scripts/`.
+
 ## v2.11.0 — Claude Code loads BOOT.md in full
 
 Migration action: ensure `manifest.json.ai_os_version` is `2.11.0`.

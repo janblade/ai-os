@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": "bash \"$(git rev-parse --show-toplevel)/.ai-os/scripts/session-start-hook.sh\" SessionStart copilot",
+        "powershell": "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); & \"$(git --exec-path)/../../../bin/bash.exe\" \"$(git rev-parse --show-toplevel)/.ai-os/scripts/session-start-hook.sh\" SessionStart copilot; exit $LASTEXITCODE",
+        "timeoutSec": 15
+      }
+    ],
+    "subagentStart": [
+      {
+        "type": "command",
+        "bash": "bash \"$(git rev-parse --show-toplevel)/.ai-os/scripts/session-start-hook.sh\" SubagentStart copilot",
+        "powershell": "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); & \"$(git --exec-path)/../../../bin/bash.exe\" \"$(git rev-parse --show-toplevel)/.ai-os/scripts/session-start-hook.sh\" SubagentStart copilot; exit $LASTEXITCODE",
+        "timeoutSec": 15
+      }
+    ]
+  }
+}

@@ -99,7 +99,14 @@ Read the template. Then, **append** its exact text to the bottom of the user's e
 - **Codex (optional):** Keep the root `AGENTS.md` bridge. Offer the read-only startup
   add-on in [CODEX_HOOKS.md](CODEX_HOOKS.md); install only if the user selects it.
   It requires Python 3.8+ and a Codex host with the documented hooks interface.
-- **GitHub Copilot:** Append to `.github/copilot-instructions.md`.
+- **GitHub Copilot:** Append to `.github/copilot-instructions.md`. Also copy
+  `.ai-os-installer/templates/copilot-hooks.json` to `.github/hooks/ai-os.json` (EP-110). It
+  sends `BOOT.md` and the branch's task file at session start, and the rules digest and task
+  file to subagents. Read by Copilot CLI, VS Code's Copilot sessions and the cloud agent. Needs
+  a Git repository; on Windows, Git for Windows. **Limits, tell the user:** Copilot fires no
+  session-start hook after compaction, and none for its built-in `general-purpose` subagent.
+  Copilot CLI skips repository hooks until the user trusts the folder. If the hook is skipped
+  or fails, the session continues without the text. Not yet tested in a live Copilot session.
 - **Gemini / Antigravity:** Append to `.agents/AGENTS.md` and copy `skills.json` to `.agents/skills.json`.
 - **Root `AGENTS.md`:** Also create/append to a root-level `AGENTS.md` regardless of the above — it's the emerging cross-tool convention (Codex, Jules, and others read it directly), and costs nothing extra for hosts that ignore it.
 

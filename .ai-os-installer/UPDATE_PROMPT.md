@@ -229,6 +229,10 @@ automatically, so this file doesn't need editing every release.
      Idempotent: write a pointer only where it is missing or its content differs; delete an
      `ai-os-*` directory only if its `SKILL.md` carries the `ai-os-pointer` marker and its
      skill id is no longer in the registry; never touch a skill directory without that marker.
+For GitHub Copilot (`.github/copilot-instructions.md` holds the AI OS section): ensure
+`.github/hooks/ai-os.json` matches `.ai-os-installer/templates/copilot-hooks.json` (EP-110). Leave
+other files in `.github/hooks/` alone, and keep `disableAllHooks` if the user set it.
+
 For Codex, update only an already-enabled AI-OS hook using [CODEX_HOOKS.md](CODEX_HOOKS.md).
 Do not enable the optional add-on during an ordinary update. Preserve unrelated hooks,
 custom matcher scope, and explicit disablement; changed definitions need host trust review.

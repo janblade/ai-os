@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Claude Code context hook for the AI OS Framework (MaiKS).
+# Claude Code and GitHub Copilot context hook for the AI OS Framework (MaiKS).
 #
 # Claude Code caps a hook's additionalContext at 10,000 characters. Over that, the model
 # gets a file path and a short preview instead, so this hook never sends more than
@@ -13,7 +13,12 @@
 #   Best-effort: no git repo or no task file -> skipped; ambiguous legacy files warn.
 #   It is labelled as notes, not rules: anyone who can commit can write to it (EP-106).
 #
-# Usage: session-start-hook.sh [HOOK_EVENT_NAME]   (default: SessionStart)
+# Copilot (EP-110) has a 10 MiB limit and no such import, so its SessionStart carries
+# BOOT.md itself. It reads `additionalContext` at the top level of the JSON only. It also
+# runs the hooks in .claude/settings.json: that call is answered with `{}`, so a Copilot
+# version that learns Claude's nested format doesn't get the same text twice.
+#
+# Usage: session-start-hook.sh [HOOK_EVENT_NAME] [copilot]   (default: SessionStart)
 # SessionStart covers the main thread, SubagentStart covers dispatched agents (EP-60).
 set -euo pipefail
 
@@ -21,7 +26,14 @@ MAX_BYTES=9500     # bytes are never fewer than the characters the host counts
 DIGEST_BYTES=4000
 
 HOOK_EVENT="${1:-SessionStart}"
+HOST="${2:-claude}"
 PROJECT_DIR="${CLAUDE_PROJECT_DIR:-$(cd "$(dirname "$0")/../.." && pwd)}"
+if [ "$HOST" = copilot ]; then
+    PROJECT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
+elif [ -n "${COPILOT_PROJECT_DIR:-}" ]; then
+    printf '{}\n'
+    exit 0
+fi
 BOOT_FILE="${PROJECT_DIR}/.ai-os/BOOT.md"
 
 byte_length() {
@@ -76,6 +88,16 @@ This project is governed by the AI OS Framework (MaiKS). Its protocol is .ai-os/
 ${digest}
 </AI_OS_BOOT_STATE>"
 
+if [ "$HOST" = copilot ] && [ "$HOOK_EVENT" = SessionStart ] && [ -s "$BOOT_FILE" ]; then
+    boot_content=$(tr -d '\r' < "$BOOT_FILE")
+    context="<AI_OS_BOOT_STATE>
+This project is governed by the AI OS Framework (MaiKS). Below is the full text of .ai-os/BOOT.md; don't read that file again. It binds this whole thread, dispatched work included.
+
+${boot_content}
+</AI_OS_BOOT_STATE>"
+    MAX_BYTES=$(( $(byte_length "$context") + MAX_BYTES ))
+fi
+
 if [ -n "$task_content" ]; then
     intro="
 
@@ -116,6 +138,10 @@ escape_for_json() {
 
 # Pure JSON on stdout only - additionalContext is fed directly into the context
 # of whichever thread the event fired for.
+if [ "$HOST" = copilot ]; then
+    printf '{"additionalContext": "%s"}\n' "$(escape_for_json "$context")"
+    exit 0
+fi
 printf '{\n  "hookSpecificOutput": {\n    "hookEventName": "%s",\n    "additionalContext": "%s"\n  }\n}\n' "$HOOK_EVENT" "$(escape_for_json "$context")"
 
 exit 0
