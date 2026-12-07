@@ -1,8 +1,8 @@
 # AI OS Framework Active
 
-This project is governed by the AI OS Framework. If your environment can read and follow
-`.ai-os/BOOT.md`, do that now for the full protocol — everything below is a fallback
-summary so this project stays governed correctly even on hosts that only read this file.
+This project is governed by the AI OS Framework. The last line of this section imports the
+full protocol, `.ai-os/BOOT.md`. Its text is in your context → follow it, don't re-read it.
+Not there → read it now. The contract below is the fallback summary.
 
 ## Minimum Contract (applies even if you never open BOOT.md)
 
@@ -26,15 +26,15 @@ summary so this project stays governed correctly even on hosts that only read th
    own planning-mode hook, outside your control) — don't leave it orphaned: ask the user
    whether to absorb its content into the current task file, then ask before deleting the
    original.
-6. **After context compaction**: re-read your task file before acting. Search
-   `progress.md` and the `.jsonl` logs; never read them whole.
+6. **After context compaction**: re-read your task file, and the `SKILL.md` section of any
+   command in progress. Search `progress.md` and `.jsonl` logs; never read them whole.
 
 ## Full Protocol
 
-If you can execute a multi-file boot sequence: read `.ai-os/BOOT.md` and follow its §2
-Boot Sequence. That file is a compact hot-core with pointers to detailed rules, skills,
-and commands — read those linked files only when their trigger condition applies, not
-speculatively.
+Follow `BOOT.md` §2 Boot Sequence. It points to detailed rules, skills and commands: read
+those files only when their trigger condition applies, not speculatively.
 
 Commands (when supported): `> OS_COMMAND [NAME] [--param=value]`. Full list in
 `.ai-os/commands/index.json`.
+
+@.ai-os/BOOT.md

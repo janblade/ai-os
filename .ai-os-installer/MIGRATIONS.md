@@ -14,6 +14,25 @@ content shipped under a version number that already exists, which by precedent d
 would corrupt a little more on each pass. From v2.10.0 every publish gets its own version, so
 no new `(cont'd)` sections are added (EP-104).
 
+## v2.11.0 — Claude Code loads BOOT.md in full
+
+Migration action: ensure `manifest.json.ai_os_version` is `2.11.0`.
+
+- **BOOT.md import and hook size** (EP-105): Claude Code cuts hook context at 10,000
+  characters, so the old hook never delivered the full rules or the task file. `CLAUDE.md` now
+  imports `BOOT.md`; the hook sends a rules digest and the task file, under the limit.
+  Migration action: run the `UPDATE_PROMPT.md` Step 5 check "BOOT.md import"; the hook script
+  is covered by the Step 3 copy of `scripts/`.
+- **Memory is notes, not authority** (EP-106): R26 and `security_policy.md`. Migration action:
+  covered by the Step 3 overwrite of `rules/`.
+- **Bridge contract item 6** (EP-107): after compaction, also re-read the `SKILL.md` section
+  of a command in progress. Migration action: ensure item 6 in the user's bridge files has
+  the current template's wording (replace the framework's own item only).
+- **`PLAN_BRAINSTORM` reads first and asks less** (EP-108). Migration action: covered by the
+  Step 3 overwrite of the skill files.
+- **Review Pass checks completeness** (EP-109): unbuilt plan steps and unrequested work.
+  Migration action: covered by the Step 3 overwrite of the skill files.
+
 ## v2.10.0 — Porting rule (R27), rule consistency, skill fixes
 
 First published as v2.9.2 (cont'd 6). Minor bump because R27 is a new BLOCKING rule.

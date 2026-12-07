@@ -44,29 +44,28 @@ Read the template. Then, **append** its exact text to the bottom of the user's e
   ```
   followed by the `cursor-rules.md` template text. (Plain `.cursor/rules/ai-os.md` without frontmatter may not auto-load in current Cursor versions — use `.mdc`.)
 - **Windsurf:** Append to `.windsurfrules`.
-- **Claude Code:** Append to `CLAUDE.md`. Python 3.8+ enables task-memory lookup via
-  the shared resolver; without it, the hook warns and still injects governance.
+- **Claude Code:** Append to `CLAUDE.md`. The template's last line, `@.ai-os/BOOT.md`, makes
+  the host load `BOOT.md` whole at session start and again after compaction (EP-105). Keep it
+  on its own line, outside code fences. The path is relative to the file it is in: in
+  `.claude/CLAUDE.md` write `@../.ai-os/BOOT.md`. No `CLAUDE.md` yet, but the user already has
+  an `AGENTS.md` of their own → put `@AGENTS.md` at the top of the new `CLAUDE.md`, because
+  Claude Code stops reading `AGENTS.md` by itself once a `CLAUDE.md` exists.
   Also merge **both** hook entries from
   `.ai-os-installer/templates/claude-code-hooks.json` into the project's `.claude/settings.json`
   (create it with that content if missing; if it already exists, merge into its
   `hooks.SessionStart` and `hooks.SubagentStart` arrays — add each entry alongside whatever the
   user already has, never replace an array). Both run `.ai-os/scripts/session-start-hook.sh`,
-  which injects the verbatim content of `BOOT.md` and `ultimate_rules.md` into context via
-  `hookSpecificOutput.additionalContext` — stronger than a re-read reminder, since it doesn't
-  depend on the agent choosing to act on the reminder afterward.
+  which sends `BOOT.md`'s rules digest and the branch's task file. It stays under Claude Code's
+  10,000-character limit on hook context; a longer task file is cut, with a note to read it.
+  Python 3.8+ enables the task lookup; without it, the hook warns and sends the digest.
   - `SessionStart` (`startup|resume|clear|compact`) covers the main thread, including fresh session
     starts, not just compaction.
   - `SubagentStart` (matcher `.*`) covers dispatched agents, passing the event name as the
-    script's first argument. They are separate hook events precisely because session context
-    does **not** propagate to subagents: without this, an agent dispatched by
-    `DEV_IMPLEMENT_REVIEWED` or any other flow runs with no R1 security review, no R21 claim
-    verification and no R13 logging, and returns work that looks governed in the parent thread.
-  - **Cost, stated plainly:** the injected payload is ~26 KB (roughly 6.5K tokens) and is paid
-    on *every* subagent spawn. If that's too much for a given project, narrow the
-    `SubagentStart` matcher instead of dropping the entry — it filters on agent type, so e.g.
-    `general-purpose|Plan` injects into agents that write or design and skips read-only search
-    agents. Removing it entirely is a governance decision, not a tuning one; say so to the user
-    if they ask for that.
+    script's first argument. Most subagents also load `CLAUDE.md` and so `BOOT.md`; Explore and
+    Plan don't, and the digest is the only governance text they get from the framework.
+  - **Cost, stated plainly:** `BOOT.md` is about 4.5K tokens per session and per subagent that
+    loads `CLAUDE.md`; the hook adds at most about 2.4K tokens each time. To spend less, narrow
+    the `SubagentStart` matcher (it filters on agent type) instead of dropping the entry.
   - **Kernel-path permission gate (EP-83):** also merge the `permissions.ask` entries from
     `.ai-os-installer/templates/claude-code-permissions.json` into the same
     `.claude/settings.json` — add each rule to the existing `permissions.ask` array if it's

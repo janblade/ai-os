@@ -3,9 +3,9 @@
 Usage: python .ai-os/scripts/context_footprint.py [--root DIR] [--json]
 
 Runtime token use is host-owned and not measurable from here (R5). File sizes are, so this
-counts the fixed part: the files every boot reads, what the Claude Code / Codex hook
-injects per session start and per subagent spawn, the bridge files, and the generated
-skill-pointer descriptions. Token figures are characters / 4 -- an estimate, not a
+counts the fixed part: the files every boot reads, what Claude Code (CLAUDE.md import plus
+hook) and the Codex hook load per session start and per subagent spawn, the bridge files,
+and the generated skill-pointer descriptions. Token figures are characters / 4 -- an estimate, not a
 tokenizer count.
 """
 
@@ -95,6 +95,7 @@ def measure(root):
         "boot_read": group(root, [".ai-os/BOOT.md", ".ai-os/manifest.json",
                                   ".ai-os/genome/project_genome.json"] + archetype_relative
                            + [".ai-os/memory/episodic/last_session.json"] + task_relative),
+        "claude_code": group(root, [".ai-os/BOOT.md"] + task_relative),
         "hook_payload": group(root, [".ai-os/BOOT.md", ".ai-os/rules/ultimate_rules.md"]
                               + task_relative),
         "governance": group(root, [".ai-os/BOOT.md", ".ai-os/rules/ultimate_rules.md"]),
@@ -125,7 +126,9 @@ def render(report):
     section("Boot read (every host, every session)", "boot_read",
             "+ one archetype file once `auto` resolves (about 0.8 KB)"
             if report["boot_read"]["archetype_unresolved"] else None)
-    section("Hook payload (Claude Code / Codex: per session start AND per subagent spawn)",
+    section("Claude Code: CLAUDE.md import + hook (per session start AND per subagent spawn)",
+            "claude_code", "+ the hook's rules digest; the hook cuts a long task file to fit 9,500 bytes")
+    section("Codex hook payload (optional add-on: per session start AND per subagent spawn)",
             "hook_payload", "file contents only; the hook's own wrapper text is not counted")
     lines.append("Bridge files present (each host loads one of these, not all)")
     lines.extend("    %7d  %s  (~%d tokens)" % (item["chars"], item["path"], item["chars"] // 4)

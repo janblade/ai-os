@@ -209,6 +209,11 @@ automatically, so this file doesn't need editing every release.
      missing it. It passes the event name as the script's first argument; the script defaults
      to `SessionStart` when called with none, so an existing `SessionStart` entry keeps working
      unchanged; only its matcher needs the additional `resume` source.
+   - **BOOT.md import (EP-105):** ensure the `CLAUDE.md` that holds the AI OS section has the
+     line `@.ai-os/BOOT.md` (`@../.ai-os/BOOT.md` in `.claude/CLAUDE.md`) on its own line,
+     outside code fences. Add it at the end of that section only if missing. No `CLAUDE.md` at
+     all → create one with two lines, `@AGENTS.md` and `@.ai-os/BOOT.md`. Without the import,
+     Claude Code gets only the hook's rules digest, not `BOOT.md`.
    - If the user already narrowed their own `SubagentStart` matcher (it filters on agent type),
      leave their value alone — do not widen it back to `.*`. See `INSTALL_PROMPT.md` Step 3 for
      the token cost that motivates narrowing it.

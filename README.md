@@ -34,7 +34,7 @@ It would — so the OS doesn't do that. `BOOT.md` is a small hot core (~4,500 to
 
 Net effect: boot costs roughly **5,500–6,500 tokens** at v2.9.2 (characters ÷ 4; the task file's size is the one variable component), and that figure does not grow with the skills and full rule text, since those live in files that are opt-in by trigger, not opt-out by size. It does grow when `BOOT.md` itself grows, so the number is measured rather than remembered: `python .ai-os/scripts/context_footprint.py` prints the current figures for your project, and the framework's own development tests hold a ceiling on the always-loaded governance text. Provider-side prompt caching, which most hosted models offer, still helps on top of this for the parts that are read repeatedly, but it's a bonus, not the mechanism the design relies on.
 
-**Exception — the Claude Code hook path.** That figure is the lazy-read path every host follows. On Claude Code the installed `SessionStart`/`SubagentStart` hook injects the full text of `BOOT.md` *and* `rules/ultimate_rules.md` unconditionally (about 31 KB combined at v2.9.2, so roughly **7,500–8,000 tokens** by the same characters-÷-4 estimate — a heuristic, not a tokenizer count), plus the task file. It does this again for **every dispatched subagent**, because subagents inherit none of the parent's context. That is the price of governance being present without relying on the agent to re-read it; if it matters more than that guarantee for your project, remove the `SubagentStart` entry from `.claude/settings.json`.
+**Claude Code loads it differently.** There, `CLAUDE.md` imports `BOOT.md`, so the host itself loads it whole at session start and again after compaction. A `SessionStart`/`SubagentStart` hook adds the rules digest and the task file, at most about 2,400 tokens. Both are paid again for **every dispatched subagent**, because subagents inherit none of the parent's context; Explore and Plan agents skip `CLAUDE.md` and get only the hook's part. The full `rules/ultimate_rules.md` loads on demand, as on every other host. (Up to v2.10.0 the hook tried to inject all of it, about 35,000 characters, and Claude Code cuts hook context at 10,000, so most of it never arrived.) To spend less, narrow the `SubagentStart` matcher in `.claude/settings.json`.
 
 **Runtime cost control is a different layer.** Everything above is about what this framework itself adds to context. What a session spends *while working* — tool definitions re-sent on every request, turns stuck in a failure loop — is controlled at the host's hook level, which this framework does not implement. [TokenEconomizer](https://github.com/microsoft/TokenEconomizer) (Microsoft Research / UC Berkeley, Apache-2.0) does: it prunes tools a repository never uses and has a judged loop guard, and reports 18–31% lower mean cost on SWE-Bench tasks in its own paper. The two can be installed side by side. What follows was read from its source (commit `a345a9d`, 2026-11-15) and **has not been tested together with this framework**:
 - On Claude Code its pruning never removes `Agent`, `Task`, `Skill`, `AskUserQuestion` or `ToolSearch`, so subagent review (`core.dev-loop.sk`) and the native skill pointers are not affected.
@@ -49,9 +49,9 @@ Kernel space (`BOOT.md`, `manifest.json`, `kernel/`, `rules/`, `genome/archetype
 
 ### What a session loads, and when
 
-<img src="docs/context-loading.svg" alt="What a session loads. The host reads a bridge file, which points to BOOT.md. BOOT.md reads five small files every session, about 5,500 to 6,500 tokens. Four larger sources load only when triggered: the full rules on a rule conflict or security decision, a skill's SKILL.md and the command catalog when a command runs, and the first-boot wizard once ever. On Claude Code only, a SessionStart and SubagentStart hook also injects BOOT.md, ultimate_rules.md and the task file verbatim, about 8,000 tokens, at every session start and every subagent spawn." width="100%">
+<img src="docs/context-loading.svg" alt="What a session loads. The host reads a bridge file, which points to BOOT.md. BOOT.md reads five small files every session, about 5,500 to 6,500 tokens. Four larger sources load only when triggered: the full rules on a rule conflict or security decision, a skill's SKILL.md and the command catalog when a command runs, and the first-boot wizard once ever. On Claude Code only, CLAUDE.md imports BOOT.md, and a SessionStart and SubagentStart hook sends the rules digest and the task file, at most about 2,400 tokens, at every session start and every subagent spawn." width="100%">
 
-*The boot read stays the same size as skills and rules are added; only the hook path on Claude Code repeats its cost for every subagent.*
+*The boot read stays the same size as skills and rules are added; on Claude Code, the import and the hook repeat their cost for every subagent.*
 
 ### How a note becomes project knowledge
 
@@ -208,4 +208,4 @@ MaiKS commands can be invoked with **natural language** — you don't need exact
 
 ---
 
-*MaiKS v2.10.0*
+*MaiKS v2.11.0*

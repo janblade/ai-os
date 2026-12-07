@@ -61,12 +61,15 @@ Clarify a feature's scope before any design or code.
 ```
 
 **Procedure:**
-1. Restate understanding in one sentence: "Here's what I think you're asking for: [...].
-   Is that right?"
-2. Ask 2-3 clarifying questions per round, not all at once — acceptance criteria, edge
-   cases, what's explicitly out of scope, how it should fail.
-3. Check the active task file (`memory/tasks/*.md`) for constraints or conventions already
-   established this task before asking — don't re-ask what's already known.
+1. Read before asking: the code and docs the feature touches, and the active task file
+   (`memory/tasks/*.md`) for constraints already established. Don't ask what they answer.
+2. Restate understanding in one sentence: "Here's what I think you're asking for: [...].
+   Is that right?" The user hasn't said why they want it, and the repo doesn't show it → ask
+   that first, as an open question.
+3. Ask only when the answer would change what gets built: acceptance criteria, edge cases,
+   what's out of scope, how it should fail. At most 2-3 questions per round; none is fine.
+   A choice you can name → give the options and recommend one. Everything else → state your
+   call as a proposal the user can correct (EP-108).
 4. Completion criteria — move to `PLAN_WRITE` when you can state: what the feature does in
    one sentence, its acceptance criteria, and what's explicitly excluded.
 5. Write the outcome to the active task file's working notes (task memory, per `BOOT.md`
@@ -209,7 +212,7 @@ Work an approved plan step by step.
    each criterion `[ ]` → `[x]` only when a run or exercise actually confirms it; disclose
    an unverifiable one per that protocol's step 4. Then run `core.dev-loop.sk`'s **Review
    Pass** on that story's diff (`git diff` for its steps) with the story title +
-   `### Acceptance Criteria` as the spec — emit one line naming the branch taken
+   `### Acceptance Criteria` + `### Steps` as the spec — emit one line naming the branch taken
    (`independent reviewer` / `self-review fallback`), surface its findings to the user,
    non-blocking (it is a second opinion, not a gate). Then set the story `Status: done` and
    move to the next eligible story (step 1).
@@ -228,7 +231,7 @@ Work an approved plan step by step.
    rest or is itself `abandoned` at `TASK_CLOSE`.
 6. All steps done (flat) / all stories `done` and epic-level acceptance in `## Context`
    verified (epic) → run `core.dev-loop.sk`'s **Review Pass** once on the full accumulated
-   diff with the plan's `## Context` as the spec (**flat plan only** — an epic reviewed
+   diff with the plan's `## Context` + `## Steps` as the spec (**flat plan only** — an epic reviewed
    each story at its step-3 gate, so no repeat sweep here); emit one line naming the branch
    taken, surface findings, non-blocking. Then set the plan file's `Status:` to `done`,
    report completion through the Verification-Before-Completion Protocol (not a bare

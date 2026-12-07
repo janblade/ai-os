@@ -60,24 +60,20 @@ Implement a task with a review pass — independent when possible, self-review w
       `PLAN_WRITE` if one exists for this task, and relevant conventions from
       `memory/semantic/knowledge/conventions_patterns.md`.
 
-      **A subagent does not inherit this session's boot state.** Session-start context is
-      parent-thread only — on Claude Code, `SessionStart` and `SubagentStart` are separate
-      hook events, so `scripts/session-start-hook.sh` (EP-56) injects BOOT.md into this
-      thread and into no dispatched agent. A subagent spawned without governance context is
-      an ungoverned writer: no R1 pre-mutation security review, no R21 claim verification,
-      no `AIOS-DEBT:` marker convention, no decision logging — and its output arrives here
-      looking exactly like governed work. Every dispatch prompt therefore carries, inline:
-      the Rules Digest (BOOT.md §3), the decision-log schema (§9), and the conventions
-      above. Cost is real (repeated per dispatch) and is the price of the check being worth
-      anything.
+      **A subagent does not inherit this session's boot state.** A subagent spawned without
+      governance context is an ungoverned writer: no R1 pre-mutation security review, no R21
+      claim verification, no `AIOS-DEBT:` marker convention, no decision logging — and its
+      output arrives here looking exactly like governed work. Every dispatch prompt therefore
+      carries, inline: the Rules Digest (BOOT.md §3), the decision-log schema (§9), and the
+      conventions above. Cost is real (repeated per dispatch) and is the price of the check
+      being worth anything.
 
-      On Claude Code specifically, EP-60 automates this: a `SubagentStart` hook entry runs
-      `scripts/session-start-hook.sh SubagentStart`, injecting BOOT.md and `ultimate_rules.md`
-      into every dispatched agent. **Verify it before relying on it** — the hook lives in the
-      user's `.claude/settings.json`, not in this repo's payload, so it may be absent,
-      matcher-narrowed to exclude the agent type being dispatched, or the host may not be
-      Claude Code at all. Not confirmed present and in scope for this dispatch → carry the
-      context inline as above. Never assume the hook fired.
+      On Claude Code two things can replace the inline copy (EP-105): a `CLAUDE.md` that
+      imports `@.ai-os/BOOT.md`, which reaches every subagent type except Explore, Plan and
+      those set to skip it, and a `SubagentStart` hook that sends the Rules Digest only.
+      **Verify before relying on either** — both live in the user's own files. The import is
+      there and the agent type loads `CLAUDE.md` → pass only the conventions. Anything else →
+      carry the context inline. Never assume the hook fired.
    b. Once implementation returns, run the **Review Pass** (below) with the implementer's
       diff / changed files and the original task description as the spec. It is already on
       Path A's independent branch — a second, independent reviewer subagent.
@@ -106,8 +102,9 @@ command, so it emits no `▸ AI-OS` banner of its own (the caller already announ
 caller emits one plain line naming the branch taken (`independent reviewer` /
 `self-review fallback`) so the check is visible.
 
-**Inputs:** the diff / changed file set, and the task spec — a plan's `## Context`, a
-story's title + `### Acceptance Criteria`, or the original task description. **Never** the
+**Inputs:** the diff / changed file set, and the task spec — a plan's `## Context` +
+`## Steps`, a story's title + `### Acceptance Criteria` + `### Steps`, or the original task
+description. **Never** the
 implementer's reasoning or self-assessment (feeding the reviewer the implementer's
 justification biases it toward agreement instead of independent judgment). Scope the diff
 to this task's files: uncommitted changes that were there before the task are not under
@@ -118,9 +115,10 @@ review, and are not committed, stashed or reverted with it.
    genuine subagent-dispatch tool actually present this session? Available → step 2. Not →
    step 3. (A caller already on Path B has established there is none; the check just
    confirms it.)
-2. **Independent branch** — dispatch one reviewer subagent with the diff + spec only.
+2. **Independent branch** — dispatch one reviewer subagent with the diff + spec only, and
+   read access to the repo.
    Carry governance context inline (Rules Digest, decision-log schema, conventions) unless
-   the `SubagentStart` hook is confirmed present and in scope (step 2a's rule). Ask it to
+   step 2a's rule lets you leave it out. Ask it to
    check the **Review checklist** (below).
 3. **Fallback branch** — re-read the diff cold, as a **separate step** from any writing,
    against the same **Review checklist**. Report it plainly as a same-agent review, never
@@ -132,7 +130,9 @@ review, and are not committed, stashed or reverted with it.
    already logs a completion entry).
 
 **Review checklist** — both branches (step 2 / step 3) check the same five:
-- **Correctness** against the spec.
+- **Correctness** against the spec, in both directions: every acceptance criterion and plan
+  step exists in the code (a ticked box is not evidence, so open the files, not only the
+  diff), and anything nobody asked for is a finding (EP-109).
 - **Convention adherence** — `memory/semantic/knowledge/conventions_patterns.md` + the
   surrounding code's idiom.
 - **Security** — `SECURITY_SCAN_FILE`.

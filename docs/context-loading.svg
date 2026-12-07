@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 528" role="img"
      font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1B2430"
-     aria-label="What a session loads. The host reads a bridge file, which points to BOOT.md. BOOT.md reads five small files every session, about 5,500 to 6,500 tokens. Four larger sources load only when triggered: the full rules on a rule conflict or security decision, a skill's SKILL.md and the command catalog when a command runs, and the first-boot wizard once ever. On Claude Code only, a SessionStart and SubagentStart hook also injects BOOT.md, ultimate_rules.md and the task file verbatim, about 8,000 tokens, at every session start and every subagent spawn.">
+     aria-label="What a session loads. The host reads a bridge file, which points to BOOT.md. BOOT.md reads five small files every session, about 5,500 to 6,500 tokens. Four larger sources load only when triggered: the full rules on a rule conflict or security decision, a skill's SKILL.md and the command catalog when a command runs, and the first-boot wizard once ever. On Claude Code only, CLAUDE.md imports BOOT.md, and a SessionStart and SubagentStart hook sends the rules digest and the task file, at most about 2,400 tokens, at every session start and every subagent spawn.">
   <title>What a session loads, and when</title>
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -83,11 +83,11 @@
   <text x="115" y="498" text-anchor="middle" font-size="11" font-weight="600" font-family="ui-monospace, Consolas, monospace">SubagentStart hook</text>
 
   <path d="M210,484 L256,484" stroke="#B4632B" stroke-width="1.8" fill="none" marker-end="url(#arrAmber)"/>
-  <text x="233" y="476" text-anchor="middle" font-size="11" fill="#B4632B">injects</text>
+  <text x="233" y="476" text-anchor="middle" font-size="11" fill="#B4632B">sends</text>
 
   <rect x="260" y="456" width="250" height="56" rx="9" fill="#F5E6D6" stroke="#B4632B" stroke-width="1.6"/>
-  <text x="385" y="479" text-anchor="middle" font-size="11" font-family="ui-monospace, Consolas, monospace">BOOT.md + ultimate_rules.md</text>
-  <text x="385" y="497" text-anchor="middle" font-size="11" font-family="ui-monospace, Consolas, monospace">+ task file, ≈8K tokens</text>
+  <text x="385" y="479" text-anchor="middle" font-size="11" font-family="ui-monospace, Consolas, monospace">rules digest + task file</text>
+  <text x="385" y="497" text-anchor="middle" font-size="11" font-family="ui-monospace, Consolas, monospace">≤2.4K tokens</text>
 
   <g stroke="#B4632B" stroke-width="1.6" fill="none" marker-end="url(#arrAmber)">
     <path d="M510,476 L556,468"/>

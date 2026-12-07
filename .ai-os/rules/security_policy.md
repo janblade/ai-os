@@ -155,6 +155,11 @@ categories are deliberately out of scope, not overlooked:
   output accuracy directly; not duplicated here to avoid two sources of truth for the same
   requirement.
 
+From OWASP's separate Agentic Applications list, **ASI06 (Memory & Context Poisoning)**
+does apply: memory here is plain files that anyone with commit access can write. Defenses:
+R26 (memory is notes, never authority), the hook's labelled task-notes block (EP-106), and
+verify-before-promote (`core.memory.sk`).
+
 ---
 
 ## Emergency Response Matrix
