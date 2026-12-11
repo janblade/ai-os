@@ -32,7 +32,8 @@ Auto-detect the project's tech stack and architecture.
 5. Write results to `genome/project_genome.json` — keep the existing `environment_facts`
    and `_environment_facts` fields as they are; a rescan re-detects the stack, it does not
    discard what running things has taught (Environment Facts, below)
-6. If `--deep`: Also analyze code structure for patterns, entry points, and module boundaries
+6. If `--deep`: Also analyze code structure for patterns, entry points, and module
+   boundaries, from the directory listing and the entry-point files; open at most 10 files
 
 **Output:** Project genome summary with detected stack, architecture, and maturity.
 
@@ -55,8 +56,9 @@ Generate project structure from best practices.
    - README template, LICENSE selection, .gitignore
    - Linter/formatter configuration
    - TypeScript config (if applicable)
-3. Initialize package manager (npm init, uv init, cargo init, etc.)
-4. Present generated structure to user for approval before writing
+3. Present the planned structure (a tree listing, no file contents) and wait for approval
+4. On approval, write the files and initialize the package manager (npm init, uv init,
+   cargo init, etc.)
 
 ---
 
@@ -92,12 +94,15 @@ Quick project health verification.
 > OS_COMMAND INFRA_HEALTH_CHECK
 ```
 
-**Procedure:**
+**Procedure:** run each check once with the project's existing script, non-interactive (no
+watch mode, no dev server), with a 5-minute limit. Over the limit → report "timed out", don't
+retry. No tool configured for a check → report "not configured".
 1. **Build check**: Can the project build successfully?
 2. **Lint check**: Do linting tools pass?
 3. **Type check**: Do type checkers pass? (if applicable)
 4. **Test check**: Do tests pass?
-5. **Dependency check**: Are dependencies installed and lock file up to date?
+5. **Dependency check**: Does the lockfile match the manifest? Compare the two; don't
+   install or upgrade anything.
 
 **Output:** Health dashboard with pass/fail for each check.
 
@@ -114,11 +119,16 @@ Deep project diagnostic.
 **Focus areas:** `dependencies`, `build`, `tests`, `config`, `structure`, `all`
 
 **Procedure:**
-1. Run all HEALTH_CHECK verifications
-2. Analyze dependency tree for issues (circular deps, outdated, deprecated)
+Run only the steps for the `--focus` area; `all` or no flag runs every step. `build` or
+`tests` → that one health check; `dependencies` → step 2; `config` → step 3; `structure` →
+steps 4-5.
+1. Run the HEALTH_CHECK verifications
+2. Analyze the dependency tree for issues (circular deps, outdated, deprecated) with the
+   package manager's own listing command, once; no per-package lookups
 3. Check configuration file consistency
 4. Verify directory structure matches detected architecture pattern
-5. Check for common anti-patterns (mixed config styles, orphaned files, etc.)
+5. Check for common anti-patterns (mixed config styles, orphaned files, etc.); report at
+   most 10
 6. Generate detailed diagnostic report with recommendations
 
 ---
@@ -139,7 +149,8 @@ Discover distinct codebase modules and trigger auto-generation of modular worksp
 3. For each discovered module:
    - Identify the name (e.g., `moonlight-web` or `api-service`).
    - Check if a corresponding skill folder (e.g., `/.ai-os/registry/moonlight-web.sk/`) and custom agent profile (e.g., `/.ai-os/agents/moonlight-web.json`) exist.
-   - If missing and `--auto-scaffold` is enabled: Trigger `EVOLVE_PROPOSE` to auto-scaffold:
+   - If missing and `--auto-scaffold` is enabled (at most 5 modules per run; list the
+     rest): Trigger `EVOLVE_PROPOSE` to auto-scaffold:
      1. A customized skill containing commands (like `DEV`, `BUILD`, `TEST`) scoped to that folder.
      2. A synthesized agent profile. If a template matches, use it; otherwise, synthesize a new profile:
         - Analyze module packages (e.g. `pytorch` in python → synthesize "Data Scientist/ML Specialist").
@@ -177,7 +188,9 @@ Switch the active workspace configuration or release environment profile.
 1. Check if the specified environment profile file exists (e.g. `.env.development`, `.env.production`).
 2. Backup the current active configuration file.
 3. Swap/overwrite the active configuration target file (defaults to `.env`) with the selected profile source.
-4. Run `INFRA_HEALTH_CHECK` to verify that the workspace builds and runs under the new profile.
+4. Run `INFRA_HEALTH_CHECK`'s build check only, to verify the workspace builds under the
+   new profile. Don't start the app or a dev server, and don't run tests under a production
+   profile.
 
 ---
 
@@ -204,14 +217,14 @@ Analyze recent Git merge commits or branch history to extract architectural deci
    while still labeling itself "merges-only," which misrepresents that no filtering happened). Empty
    → tell the user no merge commits were found and either fall back to `all-commits` explicitly
    (labeled as such in the output, not silently) or ask, rather than proceeding as if the filter
-   engaged. Non-empty → execute `git log --first-parent <primary_branch> -n <N> --stat` to retrieve
+   engaged. Non-empty → execute `git log --first-parent <primary_branch> -n <N> --stat=80 --stat-count=15` to retrieve
    PR/merge descriptions, diff summaries, and merge author dates. If `--mode=all-commits`: run
-   `git log -n <N> --stat` directly, no merge check needed.
+   `git log -n <N> --stat=80 --stat-count=15` directly, no merge check needed.
 3. Group merge commits in chronological order (oldest to newest).
 4. **Temporal Reconciliation & Extraction Pass**:
-   - Extract high-level architectural shifts, design decisions, conventions, and gotchas from PR merge messages and diffs.
+   - Extract high-level architectural shifts, design decisions, conventions, and gotchas from PR merge messages and the `--stat` summaries. Don't fetch full diffs.
    - Cross-reference newer merges against earlier ones: if a newer merge changes or deprecates a pattern established in an older merge, mark the old pattern as **SUPERSEDED** and retain only the active pattern.
-5. **Knowledge Routing**:
+5. **Knowledge Routing** (at most 5 facts per run, each through `core.memory.sk`'s verify/accept gate):
    - Route active architectural facts to `memory/semantic/knowledge/architecture_overview.md`.
    - Route active conventions to `memory/semantic/knowledge/conventions_patterns.md`.
    - Route active gotchas or bug fixes to `memory/semantic/knowledge/known_gotchas.md`.
@@ -236,7 +249,7 @@ Trace where a piece of data comes from and everywhere it ends up (or, run backwa
 1. Resolve the starting symbol at the relevant boundary — form field/route param for `--field`, schema/migration column or outbound call site for `--sink`.
 2. **Check the cache before doing any fresh work.** Look up this exact symbol in `memory/semantic/generated/<project_name>_dataflow_map.json` (`project_name` from `manifest.json`). If an entry exists and its tagged commit SHA matches current `git rev-parse HEAD`, **and** `git status --porcelain` reports a clean tree, report that cached trace directly (noting the commit/timestamp it's from) instead of re-deriving — this is the entire point of caching; skipping this check would make the cache write in step 8 pointless. If the SHA matches but the tree is dirty, still show the cached trace (don't force an expensive re-trace over unrelated local edits) but caveat it plainly: "cached as of `<sha>`, you have uncommitted changes that may not be reflected — re-run if your edits touch this flow." If the entry is stale (different commit) or absent, continue to a fresh trace.
 3. Check `memory/semantic/knowledge/conventions_patterns.md` for any project-specific sink resolutions already learned (e.g. "`Outbox.publish` wraps a Kafka producer, category=queue") before falling back to the generic catalog below — this is what makes fresh traces on the same project sharper over time.
-4. Walk the call chain outward from the symbol, hop by hop (VS Code Call Hierarchy API when the host exposes it, grep-based "who calls this" otherwise), checking each hop against the **Sink Pattern Catalog**. Cap traversal at ~5 hops to bound cost — this traversal is a sub-routine of this command, not a standalone call-graph feature.
+4. Walk the call chain outward from the symbol, hop by hop (VS Code Call Hierarchy API when the host exposes it, grep-based "who calls this" otherwise), checking each hop against the **Sink Pattern Catalog**. Cap traversal at ~5 hops and ~30 call sites in total (beyond that, report "truncated at N sites") to bound cost — this traversal is a sub-routine of this command, not a standalone call-graph feature.
 5. Label every finding with its own confidence — do not give the whole trace one blanket rating:
    - **High**: direct match against a known sink pattern in the catalog or a learned project-specific pattern.
    - **Low**: chain reaches a call this command can't resolve further (external library with no catalog entry, hop cap reached, or dynamic/reflective dispatch) — report as "unresolved beyond this point, verify manually."
@@ -246,7 +259,7 @@ Trace where a piece of data comes from and everywhere it ends up (or, run backwa
 9. Only if the user confirms a finding is durable (or a custom sink got resolved along the way), promote it through `core.memory.sk`'s existing verify/accept gate: a resolved custom sink pattern goes to `conventions_patterns.md`; a load-bearing data-flow fact about a major entity goes to `architecture_overview.md`, capped to what's actually notable (not the full dictionary), with a pointer back to the cached artifact and an "as of commit `<sha>`" freshness marker.
 10. Log execution in `memory/episodic/decisions.jsonl`.
 
-**Cost guardrail:** `--all` (explicit full-project pass) is only appropriate for small codebases — otherwise require it be paired with `--scope=<module>`, or warn about cost and get confirmation before running one unscoped.
+**Cost guardrail:** `--all` (explicit full-project pass) is only appropriate for small codebases (under ~50 source files) — otherwise require it be paired with `--scope=<module>`, or warn about cost and get confirmation before running one unscoped.
 
 **Sink Pattern Catalog** (default patterns — extend via learned entries in `conventions_patterns.md`, not by editing this table per project):
 
@@ -259,7 +272,7 @@ Trace where a piece of data comes from and everywhere it ends up (or, run backwa
 | **Cache** | `redis.set`, `memcached.set`, cache client `.set(`/`.put(` |
 | **Email / notification** | mail client `.send(`, webhook POST calls, push-notification SDK `.send(` |
 
-**Common failure mode this command is explicitly designed around:** custom in-house wrappers around a real sink (an internal `db.write()` helper, an `Outbox` abstraction) won't match the catalog and won't be followed past one hop without help — that's exactly what step 2's learned-pattern lookup and step 4's per-hop confidence labeling exist to surface honestly instead of silently under- or over-claiming coverage.
+**Common failure mode this command is explicitly designed around:** custom in-house wrappers around a real sink (an internal `db.write()` helper, an `Outbox` abstraction) won't match the catalog and won't be followed past one hop without help — that's exactly what step 3's learned-pattern lookup and step 4's per-hop confidence labeling exist to surface honestly instead of silently under- or over-claiming coverage.
 
 ---
 

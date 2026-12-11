@@ -38,10 +38,16 @@ Full workspace vulnerability scan.
 - `--scope` (default: `.`): Limit scan to a specific directory or file
 
 **Procedure:**
-1. Read all files in scope
-2. Review for secret patterns: hardcoded API keys, AWS credentials, private keys, tokens, passwords
-3. Review for injection vulnerabilities: command injection, SQL injection, XSS, path traversal
-4. Review for unsafe function usage (`eval`, `exec`, `os.system`, `pickle.loads`, etc.)
+1. List the files in scope with one command (`git ls-files`, or a search that skips
+   `node_modules`, `.git`, `.ai-os`, build/dist output, lockfiles, binaries and files over
+   200 KB). Don't open files one by one to build the list.
+2. Grep that list for secret patterns: hardcoded API keys, AWS credentials, private keys,
+   tokens, passwords. `--depth=quick` → skip to step 6.
+3. `standard`/`all`: grep for injection patterns (command injection, SQL injection, XSS,
+   path traversal)
+4. `standard`/`all`: grep for unsafe function usage (`eval`, `exec`, `os.system`,
+   `pickle.loads`, etc.). Open only files that matched in steps 2-4, at most 20; more →
+   report the count and ask for a narrower `--scope`
 5. If `--depth=all`: Run dependency vulnerability check (SECURITY_CHECK_DEPS)
 6. Generate report: findings count by severity, file locations, recommended fixes
 7. Log scan result in `memory/episodic/decisions.jsonl`
@@ -77,7 +83,10 @@ Dependency vulnerability check.
 
 **Procedure:**
 1. Identify the project's dependency files (package.json, pyproject.toml, Cargo.toml, etc.)
-2. Parse installed dependencies and their versions
+   The ecosystem's audit tool is installed (`npm audit`, `pip-audit`, `cargo audit`) → run
+   it once, report its output, and stop.
+2. Otherwise read the direct dependencies declared in the manifest, not the lockfile or
+   `node_modules`, and don't look packages up one by one
 3. Cross-reference against known vulnerability patterns:
    - Deprecated packages
    - Packages with known CVEs
@@ -100,7 +109,8 @@ Pre-commit security review of staged or proposed changes.
 
 **Procedure:**
 1. Identify changed files (from git diff or explicit list)
-2. Run SECURITY_SCAN_FILE on each changed file
+2. Run SECURITY_SCAN_FILE's checks on each changed file's diff hunks, not the whole file;
+   skip lockfiles and generated files. Docs or comments only → skip steps 2-6
 3. Check for new dependencies added
 4. Check for permission changes (file mode changes)
 5. Check for new API endpoints or exposed surfaces
@@ -150,6 +160,6 @@ The `INFRA_SETUP_CI` command can scaffold these integrations for you.
 
 ## Common Mistakes
 
-1. **Skipping review for "trivial" changes** — Even a one-line change can introduce a secret leak. The review is mandatory.
+1. **Skipping review for "trivial" changes** — Even a one-line change can introduce a secret leak. Every write gets R1's inline pre-write check, no command needed. Run `SECURITY_REVIEW_CHANGE` once before a commit, not per edit.
 2. **Relying solely on this skill for production security** — Use dedicated SAST tools in your CI pipeline.
 3. **Assuming dependencies are safe** — Transitive dependencies can introduce vulnerabilities the direct dependency doesn't have.

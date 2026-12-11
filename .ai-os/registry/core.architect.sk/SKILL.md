@@ -43,6 +43,8 @@ scenario and invoke this workflow.
 ### Phase 1: DISCOVER — Structured Interview
 
 Do NOT ask all questions at once. Run 2-3 questions per round, refine, and dig deeper.
+Skip any question the idea or earlier answers already settle; the rounds below are a menu,
+not a script.
 
 **Round 1 — The Vision**
 1. "Here's my understanding of your idea: [restate it]. Is this accurate? What would you change?"
@@ -80,7 +82,9 @@ Based on discovery, produce a **Technical Design Document**:
 
 #### 2a. Tech Stack Recommendation
 
-For each layer, recommend technology with rationale:
+For each layer the project actually has (no frontend for a CLI, no database if nothing is
+stored), recommend technology with rationale. For a `hobby` archetype keep the whole design,
+2a-2c, under one page:
 
 ```markdown
 ## Recommended Tech Stack
@@ -226,16 +230,19 @@ Once the plan is approved, execute:
 
 ### Phase 5: SEED — Generate Starter Code
 
-Go beyond empty scaffolding — generate working starter code:
+Go beyond empty scaffolding — generate working starter code for Milestone 1 only, and only
+for the items below that the approved plan contains (no frontend layout for a CLI, no auth if
+no feature needs it). At most about 15 files:
 
 1. **Database models/schema** from the entity design
 2. **API route stubs** with proper types and error handling
 3. **Authentication boilerplate** matching the chosen strategy
 4. **Frontend layout** with navigation matching the feature list
-5. **Test file stubs** for each component
+5. **Test file stubs**, one per MVP feature
 6. **Environment configuration** (.env.example with required variables)
 
-All generated code passes through `SECURITY_SCAN_FILE` before writing.
+Apply R1's pre-write check (secrets, injection, unsafe functions) to each file as you
+write it. Then run `SECURITY_AUDIT --depth=quick --scope=<source dir>` once at the end.
 
 ---
 
@@ -261,7 +268,7 @@ Present the completed scaffold to the user:
 ╚══════════════════════════════════════════════════╝
 ```
 
-Log everything in the decision journal and update progress.md.
+Append one `decisions.jsonl` line for the scaffold and one line to `progress.md`.
 
 ---
 

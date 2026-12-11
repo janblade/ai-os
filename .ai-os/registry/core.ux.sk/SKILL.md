@@ -50,7 +50,9 @@ Deliberately not taken, and why:
 ## Build Checklist
 
 Applied while writing or changing UI code, after R1 and the Simplicity Ladder. Each item is
-checked against the code being written, not recited.
+checked against the code being written, not recited, and only for the elements you add or
+change; an item that doesn't apply to them is skipped. A defect in untouched code: mention it
+in one line, don't fix it.
 
 1. **Native element first.** `<button>`, `<a href>`, `<label for>`, `<input type=email|tel|date>`,
    `<dialog>`, `<details>`, `<select>`. ARIA only when no native element does the job, and
@@ -127,14 +129,19 @@ Review UI code for usability, accessibility, copy, and localization defects.
 
 1. Resolve the target — default `git diff` against the merge base of the current branch.
    No UI code in it → say so and stop.
-2. Read the changed components *and* the shared components, styles and tokens they use. A
-   button that looks unlabeled may get its name from a wrapper.
+2. Read the changed components. For a shared component, style or token a changed line
+   uses, search for that one symbol and read its definition only: one level deep, at most
+   10 extra files. A button that looks unlabeled may get its name from a wrapper. Still
+   unresolved → `needs-render`.
 3. Check against the Build Checklist and floors, filtered by `--focus`.
-4. Emit one line per finding:
+4. Emit one line per finding, at most 30 lines; fold repeats of one defect into one line
+   with a count (`×12, e.g. L42`):
    `<file>:L<line>: <tag> [<evidence>] <problem>. <fix>.`
-5. If the project already has accessibility tooling (axe-core, pa11y, Lighthouse CI,
-   eslint-plugin-jsx-a11y, a Playwright/Cypress a11y step), run it through `core.testing.sk`
-   and fold its results in, labeled with the tool name. Never add one as a dependency during
+5. If the project already has a non-interactive accessibility command (eslint-plugin-jsx-a11y,
+   pa11y-ci, an axe step in its tests), run it once on the changed files only, through
+   `core.testing.sk`, and fold in the results on changed lines, labeled with the tool name.
+   A tool that needs a running server or browser (Lighthouse, Playwright, Cypress) → don't
+   start one; add it to the manual-check list. Never add one as a dependency during
    a review; propose it, and adding it is an R1 + `SECURITY_CHECK_DEPS` event.
 6. Close with counts per tag, then the `needs-render` list as manual checks (keyboard-only
    pass, a screen reader — NVDA, VoiceOver or TalkBack — 200% zoom, 320px width). No

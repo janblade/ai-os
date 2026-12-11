@@ -61,10 +61,12 @@ Clarify a feature's scope before any design or code.
 ```
 
 **Procedure:**
-1. Read before asking: the code and docs the feature touches, and the active task file
+1. Read before asking: the code and docs the feature touches (find them with a search
+   first, then open at most about 5 files), and the active task file
    (`memory/tasks/*.md`) for constraints already established. Don't ask what they answer.
-2. Restate understanding in one sentence: "Here's what I think you're asking for: [...].
-   Is that right?" The user hasn't said why they want it, and the repo doesn't show it → ask
+2. Restate understanding in one sentence: "Here's what I think you're asking for: [...]."
+   Ask "Is that right?" only when the request was vague; a specific request → state it and
+   go on. The user hasn't said why they want it, and the repo doesn't show it → ask
    that first, as an open question.
 3. Ask only when the answer would change what gets built: acceptance criteria, edge cases,
    what's out of scope, how it should fail. At most 2-3 questions per round; none is fine.
@@ -109,8 +111,9 @@ Turn a clarified feature into a concrete, ordered implementation plan.
    migrations, then all endpoints, then all UI", which leaves nothing testable until the
    last step. **Wide mechanical changes** that can't land as one green slice (rename a
    column, retype a shared symbol, swap a library) go *expand → migrate → contract*: add the
-   new form beside the old, move call sites over in batches with the build and tests green
-   after each batch, then remove the old form. The stock `vertical-slice-plan` workflow in
+   new form beside the old, move call sites over in at most 3-5 batches (by module or
+   directory), running the build and the tests that cover the touched files after each
+   batch, then remove the old form and run the full suite once. The stock `vertical-slice-plan` workflow in
    `workflows.json` is this decomposition as a reusable starting point.
 5. For each step that changes behavior, note how it gets verified (which test, which
    manual check) — ties directly into `core.testing.sk`'s TDD discipline: a step that adds
@@ -303,9 +306,10 @@ by natural language ("retro on the checkout epic", "what did we learn from that 
 
 ## Common Mistakes
 
-1. **Skipping brainstorm on a "small" feature** — scope that turns out to have a hidden
-   edge case is the exact failure mode `PLAN_BRAINSTORM` exists to catch before code is
-   written, not after.
+1. **Skipping brainstorm on a feature that changes behaviour in more than one place** —
+   scope that turns out to have a hidden edge case is the exact failure mode
+   `PLAN_BRAINSTORM` exists to catch before code is written, not after. A one-file change
+   with an obvious check needs neither brainstorm nor plan file (see Overview).
 2. **Writing a plan too vague to execute** — "improve the auth flow" is not a step; "add
    rate-limiting to `POST /login`, capped at 5/min per IP, test: 6th request in a minute
    returns 429" is.

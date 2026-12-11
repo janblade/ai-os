@@ -55,7 +55,8 @@ Export a session's trace for audit.
 
 **Procedure:**
 1. Collect `decisions.jsonl` entries with `ts` at or after `--since` (default: the `started`
-   timestamp of the most recent entry in `sessions.jsonl`) — entries are matched by time
+   timestamp of the last line of `sessions.jsonl`), found by searching for the date prefix,
+   never by reading the file whole — entries are matched by time
    range, not a session ID, since decision records don't carry one.
 2. Pair with the matching `sessions.jsonl` entry for duration/summary metadata.
 3. Format as requested (JSON for machine processing, Markdown for human review).
@@ -71,10 +72,11 @@ Generate a progress report from logs.
 > OS_COMMAND REPORT_PROGRESS [--period=today|week|all]
 ```
 
-**Procedure:**
-1. Read recent entries from `decisions.jsonl`
+**Procedure:** default `--period=today`.
+1. Search `decisions.jsonl` by date prefix for the period and read at most the 30 newest
+   matching lines
 2. Search `progress.md` for the period's EP headings and read only those sections, never
-   the whole file (EP-100)
+   the whole file (EP-100). `all` → EP headings and Status lines only, not section bodies
 3. Summarize:
    - Tasks completed
    - Decisions made (with rationale summaries)
@@ -95,13 +97,16 @@ System-wide health dashboard.
 > OS_COMMAND REPORT_HEALTH
 ```
 
-**Procedure:**
+**Procedure:** never read `decisions.jsonl`, `sessions.jsonl` or `progress.md` whole:
+search, then read the hits. "Recent" = the last 50 lines.
 1. **Boot status**: last boot time, boot count, integrity result
 2. **Archetype**: active archetype and governance level
 3. **Skills**: derive health from `decisions.jsonl` — count recent `type: "action"` entries per skill that read as failures/repairs (see `HEAL_CIRCUIT_STATUS` in `core.self-healing.sk`); there is no live per-skill state file to read
-4. **Memory**: size of each memory store, last updated timestamps
+4. **Memory**: size of each memory store and last updated time, from a file listing, not
+   by reading the files
 5. **Security**: last scan time, open findings count
-6. **Evolutions**: total applied, pending proposals, last evolution
+6. **Evolutions**: total applied and last evolution from `manifest.json`; pending
+   proposals by searching `progress.md` for `PROPOSED`
 7. **Project Genome**: detected stack summary
 
 **Output:** Formatted health dashboard.
@@ -120,5 +125,5 @@ The observability skill is invoked automatically by other skills:
 ## Common Mistakes
 
 1. **Logging too much detail** — Keep entries concise. Reference files rather than embedding content.
-2. **Forgetting to log decisions** — If you chose between alternatives, log it. Future sessions need this context.
-3. **Not reviewing logs** — Logs are useful only if read. Regularly review via REPORT_PROGRESS.
+2. **Forgetting to log decisions** — Log the choices a later session would need (design, dependency, scope), at most one line per task step.
+3. **Not reviewing logs** — Logs are useful only if read. Run REPORT_PROGRESS when asked or at the end of a long task.

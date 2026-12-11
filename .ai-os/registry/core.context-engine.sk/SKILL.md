@@ -38,8 +38,10 @@ Assemble optimal context for a task.
 **Procedure:**
 1. Parse the task description to identify key topics, files, and domains. If the task has
    more than one part, split it into the sub-questions that each need their own evidence
-2. Score available context sources by relevance (see CONTEXT_SCORE) — per sub-question,
-   not against the whole task as one blended description
+2. Score candidate files by relevance (see CONTEXT_SCORE) — per sub-question, not against
+   the whole task as one blended description. Candidates: the files the task names, their
+   direct imports, and their tests, at most 15; score from path and name without opening
+   them. A task that names its one file → skip scoring and read that file
 3. Assemble context in priority order (see priority list below)
 4. Keep a rough running sense of how much you've loaded (character count / 4 ≈ tokens);
    this is an estimate for your own judgment, not a precise budget you're enforcing
@@ -83,7 +85,7 @@ Score file relevance to current task.
 | Config for target | 0.6 | File configures a system being modified |
 | Unrelated module | 0.1 | No clear connection to the task |
 
-**Output:** Ranked list of files with relevance scores (0.0 – 1.0).
+**Output:** The 10 highest-ranked files with relevance scores (0.0 – 1.0).
 
 ---
 
@@ -123,9 +125,10 @@ Remove low-value context to make room for high-value information.
 4. Semantic knowledge for unrelated project areas
 5. *(Never prune)* Task-critical files and active code
 
-If `--aggressive`: Prune up to 50% of context. Normal mode prunes ~20%.
+If `--aggressive`: also drop items 3-4 for the current task. Normal mode drops items 1-2.
 
-**Output:** "Pruned {count} items, freed ~{tokens} tokens. New budget: {remaining}%"
+**Output:** "Pruned: {what you will stop consulting}." No percentage or remaining-budget
+figure: the context size isn't measurable from inside (see the Scope note above).
 
 ---
 
@@ -151,7 +154,7 @@ The four pillars of context engineering:
 Context strategy adapts based on project genome:
 | Architecture | Strategy |
 |---|---|
-| `single-app` | Load broadly — most files are relevant |
+| `single-app` | Start with the files the task names and their direct imports; add a file only when a specific question needs it |
 | `monorepo-fullstack` | Load narrowly — scope to the specific app/service |
 | `library` | Load API surface + tests for the modified module |
 | `api-service` | Load endpoint handlers + middleware + relevant models |

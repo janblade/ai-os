@@ -44,6 +44,7 @@ Response Credibility Protocol exists to catch.
 ### DEV_IMPLEMENT_REVIEWED
 
 Implement a task with a review pass — independent when possible, self-review when not.
+Not for a typo, doc or config-value change: make it directly.
 
 ```
 > OS_COMMAND DEV_IMPLEMENT_REVIEWED --task="<description>"
@@ -125,7 +126,7 @@ accessibility", "audit the docs") is that lens's own command, not this one.
    The credibility lens is not the full audit: it does not read every file in scope and
    never takes `--fix`. `REVIEW_CREDIBILITY` stays the command for that.
 4. **Run each selected lens** by its own procedure, with its own output line, tags and
-   closing line. Each keeps its scope rule: a lens does not report another lens's findings.
+   closing line. A lens's "stop" ends that lens only; go on to the next. Each keeps its scope rule: a lens does not report another lens's findings.
    The lenses are steps of this command, so they emit no banner of their own.
 5. **Report** one section per lens, in the table's order, findings as each lens emitted
    them. Do not merge, rank or de-duplicate across lenses. Then one line per lens that did
@@ -166,7 +167,7 @@ review, and are not committed, stashed or reverted with it.
    step 3. (A caller already on Path B has established there is none; the check just
    confirms it.)
 2. **Independent branch** — dispatch one reviewer subagent with the diff + spec only, and
-   read access to the repo.
+   read access to the repo for the changed files and their direct callers.
    Carry governance context inline (Rules Digest, decision-log schema, conventions) unless
    step 2a's rule lets you leave it out. Ask it to
    check the **Review checklist** (below).

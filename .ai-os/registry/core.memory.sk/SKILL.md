@@ -71,8 +71,9 @@ archive a task that isn't the one you're on.
    pass the name it was opened under. Python unavailable → use the file whose `Branch:`
    header matches the branch exactly; none or several → ask, don't guess.
 2. **Verify facts before promoting.** For each candidate "confirmed truth" in the task
-   file, re-check it against the actual current repo state (read the file, grep the
-   symbol, run the check) before writing it to semantic memory — don't promote a claim
+   file, at most 10 per run, newest first, re-check it against the actual current repo
+   state with the cheapest check (one file read or one search; don't run the test suite for
+   this) before writing it to semantic memory — don't promote a claim
    from task notes just because it's written down. This is R21 applied at the
    highest-stakes point in the system: once something lands in `project_knowledge.md`,
    every future session on every branch treats it as ground truth without re-deriving it.
@@ -115,8 +116,9 @@ archive a task that isn't the one you're on.
    plan file in `memory/plans/` — it's a dated record; step 6 and `MEMORY_CONSOLIDATE`
    handle its eventual pruning, not this step.
 6. **Prune the archive.** If `archived_tasks/` now has more than ~20 files, or files
-   clearly older than a few months of project history, fold the oldest ones into a single
-   `archived_tasks/_summary.md` (one line each: date, branch, one-sentence outcome) and
+   clearly older than a few months of project history, fold the oldest into a single
+   `archived_tasks/_summary.md` until 20 remain (one line each: date, branch, one-sentence
+   outcome taken from the file's first 20 lines) and
    delete the originals. `archived_tasks/` is a record of *that something happened*, not a
    full-text archive that needs to grow forever — nothing else in the system reads
    individual archived files back.
@@ -144,7 +146,8 @@ skip straight to a permanent tier). Ticket branches close theirs explicitly via
 remove **only the entries that were promoted or are otherwise resolved** (don't move the
 file to `archived_tasks/` — it isn't a finished ticket, it's ongoing scratch space). Keep
 everything else in place: items that failed step 2 or 2a, items with an unresolved-problem
-marker, rejected promotion candidates, open questions, any `Active plan:` pointer, and the
+marker, rejected promotion candidates (append `(not promoted <date>: <reason>)` to each and
+skip marked items on later runs unless their text changed), open questions, any `Active plan:` pointer, and the
 file's identity header (`Branch:` line). The file is never cleared wholesale — "drained"
 means the promotable part left, not that the file is empty. If nothing passes the accept
 gate, leave it unchanged and don't force a promotion.
@@ -202,8 +205,8 @@ outdated on this"), or a **conflict noticed on read** — during ordinary work y
 
 **Conflict noticed on read — precedence:** current repo state wins for the task in hand;
 act on what the code shows, not on the entry. Say so in the response, naming the entry.
-Then run this command against that entry — don't leave it for the next session to trip
-over, and don't silently edit it inline (the verify step and accept gate below still apply:
+Then, after the current task step, run this command once against that entry — don't leave
+it for the next session to trip over, and don't silently edit it inline (the verify step and accept gate below still apply:
 the code may be the thing that's wrong, and that's a finding to surface, not to assume).
 
 **Procedure:**
@@ -247,7 +250,8 @@ the agent's choice (the reason EP-1 exists at all). When `BOOT.md` §2 step 4 no
 of these sitting outside `.ai-os/` for the branch/task currently being loaded:
 
 1. **Never absorb or delete silently.** It's the host's own artifact, possibly still in
-   active use by the IDE's UI — surface it and ask first, every time.
+   active use by the IDE's UI — surface it and ask first. The user says leave it → note that in the task file and don't
+ask again about that file.
 2. **Ask whether to absorb it, and route by shape.** If yes:
    - **A structured plan** (ordered steps, acceptance criteria, milestones) → create
      `memory/plans/<YYYY-MM-DD>-<slug>.md`, prepend the standard plan header

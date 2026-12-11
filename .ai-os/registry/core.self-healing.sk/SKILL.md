@@ -36,11 +36,13 @@ Diagnose system issues.
 **Procedure:**
 1. **Check for a known fix.** Read `memory/procedural/playbooks.md` and scan playbook
    titles and `### When to Use` lines for one matching this failure's symptom (error
-   message, stack trace, or failing command). Match → follow its `### Steps` directly,
-   tell the user which playbook matched and why, then skip to step 4. No match → continue.
+   message, stack trace, or failing command). Match → tell the user which playbook matched,
+   why, and the cause it names, then follow its `### Steps`; skip steps 2-4. No match → continue.
    Only a playbook for this specific symptom counts. The general `Bug Fix` playbook fits
    every bug and calls this command, so it is never the match.
-2. **Framework Diagnosis:** Review `ultimate_rules.md` and `BOOT.md` to ensure you haven't violated any governance constraints.
+2. **Framework Diagnosis:** only when the failure involves `.ai-os/` files or `--scope` is
+   `framework`: check `BOOT.md` §3's rules digest for a broken rule, and open
+   `ultimate_rules.md` only at that rule. A project failure skips this step.
 3. **Project Diagnosis:** check `git diff` for recent mutations first (R24). If that
    doesn't show the cause, run the Reproduce-First Diagnosis Loop below — no theory about
    the cause before its phase 1 exit condition holds.
@@ -76,7 +78,10 @@ Auto-repair detected issues.
 - NEVER modify security.sk during repair
 - Always log every repair action in `decisions.jsonl`
 
-If `--all-safe`: Repair all issues that are safe to auto-fix (LOW + MEDIUM severity).
+If `--all-safe`: apply only repairs that write no kernel-space file, delete or overwrite
+nothing, and can be undone with git (rebuild an index, mark a proposal EXPIRED, re-run the
+perception scan). List every other repair, a reset to defaults included, for the user to
+approve.
 
 ---
 
@@ -96,7 +101,10 @@ Rollback to last known good state.
 **Procedure:**
 1. Identify the rollback scope
 2. For `last-evolution`: Use preserved state from evolution skill
-3. For `last-session`: Use git diff or session change log to identify and revert changes
+3. For `last-session`: list the files this session edited, from its own edits and its
+   `decisions.jsonl` entries, not from all of `git diff`. Show the list and revert only
+   after the user confirms. Never revert a file you can't attribute to this session: it
+   may be the user's own uncommitted work.
 4. For `full-reset`: Confirm with user, then recreate all user-space files from defaults
 5. Run integrity check after rollback
 6. Log rollback in `decisions.jsonl`
@@ -136,7 +144,9 @@ Structured credibility audit of the framework and project documentation.
 - `all` (default): Audit everything
 
 **Procedure:**
-1. **Read every file** in scope. Do not skim — read the full contents of each file.
+1. **List the files** in scope first. Read documentation, rules and skill files in full;
+   search `.jsonl` logs and `progress.md`, never read them whole. More than 40 files → tell
+   the user the count and ask which part to audit first.
 2. **Run the following checks** against each file, categorizing findings as CRITICAL / MEDIUM / LOW:
 
 | Check | Category | What to Look For |
@@ -149,12 +159,16 @@ Structured credibility audit of the framework and project documentation.
 | **Data Accuracy** | LOW | Command counts, version numbers, timestamps, or statistics that don't match the actual state of the system |
 
 3. **Cross-reference registries**: Verify that `commands/index.json`, `registry/index.json`, and `kernel/integrity.md` all agree on file paths, skill names, and command lists.
-4. **Verify all claims are supportable**: For every claim in the README or documentation, ask: "Could a skeptical senior engineer verify this?" If not, flag it.
+4. **Verify claims are supportable**: for each numeric, comparative, compliance or
+   capability claim in the README or documentation, ask: "Could a skeptical senior engineer
+   verify this?" If not, flag it.
 5. **Generate a structured report** organized by severity tier (CRITICAL → MEDIUM → LOW) with:
    - The specific file and line where the issue was found
    - What's wrong and why it damages credibility
    - A concrete fix suggestion with estimated effort
-6. **If `--fix` is specified**: After presenting the report, proceed to fix all issues automatically (CRITICAL first, then MEDIUM, then LOW). Commit with a descriptive message.
+6. **If `--fix` is specified**: after presenting the report, fix the findings in
+   user-space files, CRITICAL first, then MEDIUM, then LOW. List kernel-space findings
+   for the user instead of editing them. Commit only if the user asked for a commit.
 7. **Log the review** in `memory/episodic/decisions.jsonl`.
 
 **When to run this:**
@@ -230,9 +244,9 @@ fails this gate even though it would pass the credibility checklist.
 
 ### Before reporting anything done
 
-1. **Run what can be run.** Existing test suite, build, lint/typecheck for the changed
-   area — via `TEST_RUN`/`TEST_IMPACT` (`core.testing.sk`) or the project's own build
-   command. "I read the diff and it looks right" is not verification.
+1. **Run what can be run.** The tests `TEST_IMPACT` selects (`core.testing.sk`), plus
+   lint/typecheck on the changed files; the build only if build config or a public
+   interface changed. Each once. "I read the diff and it looks right" is not verification.
 2. **Exercise the golden path for user-facing changes.** UI/CLI/API-surface changes need
    to actually be invoked once with realistic input, not just type-checked.
 3. **Check for leftovers.** No stray debug output, no TODO/stub left where a real
@@ -263,12 +277,14 @@ condition you can check; don't move on until it holds.
    No hypothesis before this. Can't build one → say what you tried and ask for access, logs,
    or a captured artifact; don't proceed on a guess.
 2. **Confirm and shrink.** Check the failure is the reported one, not a nearby one (same
-   error, same place, same input class). Cut inputs and steps until removing anything more
-   turns it green. Flaky → raise the reproduction rate (loop it, pin the seed, fix the
-   clock) before going on. *Exit:* a minimal case that fails every run, or a stated rate.
+   error, same place, same input class). Shrink in at most 5 cuts, halving the input or the
+   steps each time; stop at the first case small enough to read. Flaky → pin the seed or fix
+   the clock, then run it 10 times and state the rate (e.g. 4/10). *Exit:* a small case that
+   fails 3 runs in a row, or a stated rate.
    **Localize** when a trusted reference exists (an older version, a brute-force version,
    the spec, a hand calculation): log the state after each step of the minimal case next
-   to the reference value. The first step that differs is where phase 3's hypotheses go.
+   to the reference value, at most 50 lines; stop at the first difference. That step is
+   where phase 3's hypotheses go.
    Read that step's code against what the state means and when it is updated.
 3. **Ranked, falsifiable hypotheses.** Write 3-5 candidate causes, most likely first, each
    with the observation that would *disprove* it. This is what R24's High/Medium/Low gate
@@ -283,11 +299,13 @@ condition you can check; don't move on until it holds.
 5. **Regression test before the fix**, at a seam that exercises the real bug (the red
    command often becomes it). It must fail now. No such seam → report that as a finding;
    don't write a shallow test that passes either way (`core.testing.sk` anti-patterns).
-6. **Fix, then cleanup gate.** Minimal fix (Simplicity Ladder). Search for the same
-   pattern elsewhere and fix each instance. Re-run the whole check that failed (every
-   example and input), not only the minimal case. Done only when the tag
-   greps to zero, the red command and regression test pass, and `TEST_IMPACT`'s scope is
-   green — then the Verification-Before-Completion Protocol below.
+6. **Fix, then cleanup gate.** Minimal fix (Simplicity Ladder). Grep once for the same
+   mistake in the files that call or share the fixed code. Fix an instance only if a test
+   or the red command shows it fails the same way; list the other matches for the user.
+   Re-run the check that failed once, as originally run, not only the minimal case; over a
+   minute → say so and run it in the background. Done only when the tag greps to zero, the
+   red command and regression test pass, and `TEST_IMPACT`'s scope is green — then the
+   Verification-Before-Completion Protocol above.
 
 Scale it to the bug: an obvious one-liner whose diff already shows the cause skips to
 phase 5. Phase 1 is never skipped when the cause isn't already known.
@@ -307,11 +325,14 @@ What counts as "the same failure" (EP-91):
   unchanged count toward the same loop, whatever each edit was.
 - **Progress is not a loop.** The failure's signature changed — a different error, a
   different test, the same test failing further along — → that is progress; the count
-  restarts. A hard problem that keeps moving is left alone.
+  restarts. A hard problem that keeps moving is left alone, up to the hard cap below.
 - **Non-converging fixes (EP-112).** Two fixes in a row that each swap one failure for a
   new one → before a third, stop rewriting and re-check the assumptions (input format,
   units, API behaviour in the installed version) against evidence. Not a stop and not a
   count; the 3x rule above stays authoritative.
+- **Hard cap (EP-113).** Whatever the failures look like, 6 fix attempts on one task
+  without the check going green → stop, give the tally (Repair Protocol step 3) and ask.
+  This is what ends a problem that keeps moving.
 - **Narration loop (EP-99).** No failure to count: you keep *saying* you will act ("let me
   grep X", "OK, let me do it", "I need to break out of this loop") and the action never
   comes. Common after context compaction, when the last visible text is a statement of
@@ -337,7 +358,8 @@ When you encounter a persistent failure:
    failure recurred. Then re-read what the failing check actually expects, and consider a
    different file, dependency, or root cause than the ones edited so far. Verify the new
    hypothesis directly, without editing: read, search, inspect state.
-4. Use your file-reading and search tools to gather broader context.
+4. Read at most 3 more files or run 3 searches, each chosen to confirm or rule out the new
+   hypothesis.
 5. Loop Detection fired (same failure 3 times) → stop here: give the user the tally and
    the new hypothesis, and wait. Otherwise attempt the alternative strategy.
 6. **If the repair is successful**, ask the user: *"I have successfully repaired the

@@ -42,7 +42,8 @@ Execute test suites with structured output.
    | JUnit | `./gradlew test [--tests <filter>]` |
 3. Execute and capture output
 4. Parse results into structured format: total, passed, failed, skipped, duration. Zero
-   tests run is a wrong command, never a pass: fix the invocation and run again
+   tests run is a wrong command, never a pass: fix the invocation and run again, at most
+   twice. Still zero → report "no tests found for <command or filter>" and stop.
 5. Log test results in `memory/episodic/decisions.jsonl` if failures detected
 
 ---
@@ -60,7 +61,7 @@ Generate and analyze coverage reports.
    → say so and report only what was measured another way (Python: stdlib `trace`, lines
    only); don't install one unasked
 2. Parse coverage output for: line coverage, branch coverage, function coverage
-3. Identify uncovered files and functions
+3. List the 10 least-covered files, and the uncovered functions in those only
 4. If `--threshold` specified: Compare against threshold, report pass/fail
 5. Generate summary: "Coverage: {percent}% — {uncovered_count} files below threshold"
 
@@ -78,11 +79,12 @@ AI-assisted test generation for uncovered code.
 1. Read the target source file
 2. Load testing patterns from `memory/semantic/patterns.json`; empty → use the nearest
    existing tests as the pattern
-3. Identify untested functions, branches, and edge cases
-4. Generate test file following project conventions:
+3. Pick the untested public functions, at most 5 per run, most-used first
+4. Generate a test file following project conventions:
    - Match existing test naming pattern
    - Match existing test structure (describe/it, test classes, etc.)
-   - Include happy path, error cases, and boundary conditions
+   - Per function: one happy path, one error case, one boundary case
+   - List the functions left out, for a later run
 5. Run SECURITY_SCAN_FILE on generated tests
 6. Present generated tests to user for review before writing
 
@@ -100,7 +102,9 @@ Run regression suite against recent changes.
 1. Identify files changed since the specified point (default: last session)
 2. Use TEST_IMPACT to determine affected tests
 3. Run only the affected tests
-4. Compare results against previous run: new failures = regressions
+4. Compare against an earlier result from this session, if there is one: new failures =
+   regressions. None → report current failures and say there is no baseline; don't check
+   out an older commit to make one.
 5. Report: "Regression check: {result} — {new_failures} new failures detected"
 
 ---
@@ -114,11 +118,14 @@ Test impact analysis — determine which tests need to run.
 ```
 
 **Procedure:**
-1. Parse changed files
-2. Trace import/dependency chains to find which test files reference the changed code
-3. Include tests that directly import changed modules
+1. Parse changed files. The whole suite runs in about a minute or less → skip the rest
+   and run it all; impact analysis costs more than it saves there.
+2. Grep the test directories once for the changed modules' and functions' names
+3. Include tests that directly import changed modules (one level; don't follow imports
+   further)
 4. Include tests in the same directory/package as changed files
-5. Include integration tests that exercise changed endpoints/functions
+5. Include integration tests that name changed endpoints/functions. More than half the
+   tests selected → run the whole suite instead
 6. Report: "Impact analysis: {count} tests affected by changes to {files}"
 
 ---
@@ -134,8 +141,9 @@ writing the implementation first and backfilling tests afterward:
    code exists is testing nothing.
 2. **GREEN** — Write the minimum code needed to make the test pass. Resist adding
    unrelated functionality at this step.
-3. **REFACTOR** — With the passing test as a safety net, clean up the implementation
-   (naming, duplication, structure). Re-run the test after each change; it must stay green.
+3. **REFACTOR** — With the passing test as a safety net, clean up the code just written
+   (naming, duplication, structure): one pass, at most 3 edits. Re-run the test after each
+   change; it must stay green.
 
 Not every change needs a formal RED phase — trivial edits (typo fixes, config value
 changes, doc updates) have no meaningful "failing test" to write first. Apply this to new
@@ -178,6 +186,6 @@ anti-pattern 4 asks for.
 
 ## Common Mistakes
 
-1. **Running all tests when only a few files changed** — Use TEST_IMPACT to scope test runs.
+1. **Running all tests when only a few files changed** — Use TEST_IMPACT to scope test runs on a slow suite. A suite that runs in about a minute is cheaper to run whole.
 2. **Generating tests without reading patterns first** — Generated tests should match project conventions.
 3. **Ignoring flaky tests** — If a test passes sometimes, it's not a passing test. Investigate.

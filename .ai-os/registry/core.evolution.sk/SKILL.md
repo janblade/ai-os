@@ -30,6 +30,11 @@ Propose a system evolution.
 
 **Types:** `skill_create`, `skill_update`, `command_create`, `command_update`, `workflow_optimization`, `memory_update`
 
+An evolution changes the framework's own behaviour: a skill, command, alias, workflow, rule
+or a procedural memory file. Not an evolution, no EP: task notes, `decisions.jsonl` lines,
+session summaries, promotions via `TASK_CLOSE`/`MEMORY_CONSOLIDATE`, the project's own code,
+and typo or formatting fixes that change no instruction.
+
 **Procedure:**
 1. Generate a unique evolution ID: `EP-{sequential_number}`
 2. Validate the proposal:
@@ -71,7 +76,8 @@ Apply an approved evolution.
    read only that section, never the whole file (EP-100). Not found → search
    `progress.archive.md` the same way.
 2. Verify status is PROPOSED or explicitly approved by user
-3. **Preserve**: Save current state of affected files (for rollback)
+3. **Preserve**: confirm the affected files are committed (`git status` clean for them).
+   Git is the rollback copy; don't write backup files beside them.
 4. **Apply**: Execute the evolution:
    - For `skill_create`: Create new `.sk/` directory with SKILL.md, update `registry/index.json`
    - For `skill_update`: Modify the target SKILL.md
@@ -83,7 +89,8 @@ Apply an approved evolution.
    - All affected files parse correctly
    - `registry/index.json` is consistent with disk
    - No rules are violated
-   - If skill was modified: dry-test the skill
+   - If a skill was modified: re-read the changed section and confirm each command it names
+     exists in `commands/index.json`. Don't execute the skill's commands to test it
 6. **If verification passes**:
    - Update proposal status to APPLIED
    - Log in `decisions.jsonl`
@@ -111,7 +118,8 @@ Revert a previously applied evolution.
 
 **Procedure:**
 1. Look up evolution by ID — must have status APPLIED
-2. Restore preserved pre-evolution state
+2. Restore the pre-evolution state: `git revert` the EP's commit, or
+   `git checkout <commit-before> -- <files>` when other work shares the commit
 3. Run integrity check
 4. Update status to ROLLED_BACK. If applying it raised `total_evolutions`, lower it by one
    and set `last_evolution` to the newest EP still APPLIED
@@ -131,7 +139,7 @@ Show evolution history and pending proposals.
 **Procedure:**
 1. Search `progress.md` for `**Status**:` lines and their EP headings; read only the
    sections the filter selects, never the whole file (EP-100)
-2. Read the last entries of `decisions.jsonl` for evolution history, not the whole file
+2. Read the last 20 entries of `decisions.jsonl` for evolution history, not the whole file
 3. Display summary table: ID, Date, Type, Target, Status, Risk
 4. Show statistics: total evolutions, success rate, last evolution
 
@@ -146,9 +154,11 @@ Show the diff of a specific evolution.
 ```
 
 **Procedure:**
-1. Look up evolution by ID
-2. If preserved state exists: show diff between before/after
-3. If no preserved state: show current content with annotation
+1. Look up evolution by ID: search `progress.md` for its heading and read only that section
+   (as `EVOLVE_APPLY` step 1)
+2. Its commit is known: show `git show --stat` and the diff of that commit
+3. No commit found: show the first 40 lines of each target file and its path, labeled as
+   current state, not a diff
 
 ---
 
@@ -168,8 +178,9 @@ so that cost is paid only when asked for.
 1. Read this framework's actual current state fresh — `registry/index.json`,
    `commands/index.json`, `rules/ultimate_rules.md`, `BOOT.md` — don't rely on
    recollection of a past read (R21).
-2. Research comparison frameworks/practices. `WebSearch`/`WebFetch` available → use them,
-   prefer sources with visible dates. Not available → rely on internal knowledge only, and
+2. Research comparison frameworks/practices: at most 3 frameworks, or the `--focus` area
+   only. `WebSearch`/`WebFetch` available → use them, at most 5 searches and 5 page fetches
+   in all, prefer sources with visible dates. Not available → rely on internal knowledge only, and
    label every finding as knowledge-cutoff-bounded, not verified current state — never
    present it as fact (R21).
 3. Filter to genuine gaps:
@@ -179,8 +190,8 @@ so that cost is paid only when asked for.
      the hits, EP-100); a gap already considered and rejected isn't
      re-proposed without new information (R8, e.g. don't re-propose "always show
      chain-of-thought" against `BOOT.md` §11's host-gated reasoning decision).
-4. Each surviving gap → write a new `EP-{n}` to `progress.md` using `EVOLVE_PROPOSE`'s
-   template, Status `PROPOSED`. Never auto-apply regardless of assessed risk level — an
+4. The 5 strongest surviving gaps → a new `EP-{n}` each in `progress.md` using
+   `EVOLVE_PROPOSE`'s template, Status `PROPOSED`; list the rest in the report. Never auto-apply regardless of assessed risk level — an
    externally-sourced proposal always waits for explicit review, unlike an
    internally-verified low-risk change.
 5. Report to the user: what was checked, what gaps were found (with confidence label per
@@ -207,7 +218,7 @@ applied evolution in this repo — the documented tail of `EVOLVE_APPLY` step 6.
    plus `progress.md` entries whose Status is `APPLIED` and whose files aren't yet in a
    pushed commit. Confirm the working tree contains only those EPs' intended files — a
    stray unrelated change → stop, surface it, don't sweep it into the release commit.
-2. **CHECK sweep** (re-run `EVOLVE_APPLY`'s verify at release time, it's cheap):
+2. **CHECK sweep**, once (the checks below; no skill dry-test here):
    - every touched JSON parses;
    - `registry/index.json` ↔ `commands/index.json` consistent — the same skill's command
      list matches on both sides;
@@ -265,7 +276,7 @@ via `INSTALL_PROMPT.md` Step 4's existing rules, reused rather than duplicated.
 1. **Precondition.** Only run after the change(s) being shipped are already committed in
    this (private) repo via `RELEASE`. `PUBLISH` ships the current committed state — it
    does not commit new work here, and does not touch this repo's own git history.
-   After steps 2-4: the payload differs from the public repo's `main` but
+   Checked once step 4 is done: the payload differs from the public repo's `main` but
    `ai_os_version` is the same → stop and do `RELEASE` step 3 first (EP-104).
 2. **Fresh clone.** Clone the public `ai-os` repo into a scratch temp directory. Always
    start from a fresh clone — no persistent local copy to keep in sync or accidentally
@@ -293,9 +304,9 @@ When a `stack-drift` event is flagged during Boot Phase 3:
 2. **Draft Proposal**:
    - If a new language is added: propose adapting or adding testing and formatting commands.
    - If a new framework is added: propose scaffold templates or playbooks.
-3. **Execute EPs**:
-   - If archetype is `hobby` or `startup`: auto-scaffold skill adjustments (e.g. adding a test suite subcommand or pattern template for the new language).
-   - If `enterprise` or `critical`: present the EPs to the user for review.
+3. **Execute EPs**: at boot, only report the drift in one line and offer the proposal. On
+   acceptance, at most one EP per new language or framework, through `EVOLVE_PROPOSE`'s
+   normal risk gate (new skills and command changes wait for approval), at any archetype.
 4. **Log Results**: Log the gap and resolution in `decisions.jsonl` and update `progress.md`.
 
 ## Rate Limiting

@@ -55,7 +55,8 @@ Runs after R1's security review, before writing code. Stop at the first rung tha
 7. **Only then:** the minimum code that works.
 
 **The ladder shortens the solution, never the reading.** It runs *after* the problem is
-understood — task read, affected code traced end to end — not instead of. A minimal diff in
+understood — task read, affected code traced end to end (a one-line change: its callers,
+one grep) — not instead of. A minimal diff in
 the wrong place is not simplicity, it is a second bug wearing efficiency as a costume. This
 is R24 (Root Cause Before Fix) stated from the other direction: the lazy fix and the
 root-cause fix are usually the same fix, because one guard in the shared function is a
@@ -137,10 +138,11 @@ Review a diff for over-engineering only.
 
 1. Resolve the target — default `git diff` against the merge base of the current branch.
    The user named a file → review that whole file, changed or not.
-2. Read the changed code *and* what it calls into. A finding that ignores an existing caller
+2. Read the changed code, and one level down: the functions it calls that are defined in
+   this repo, not library source. Find its callers with one grep per changed function. A finding that ignores an existing caller
    is a wrong finding.
 3. Emit one line per finding: `<file>:L<line>: <tag> <what to cut>. <replacement>.`
-4. Close with the counted total (see Honesty Boundary). Nothing to cut → `Lean already.` and stop.
+4. Close with the counted total (see Honesty Boundary). Nothing to cut → `Lean already.` and end this command (inside `REVIEW`: this lens only).
 
 **Tags:**
 
@@ -177,7 +179,10 @@ floor, never a `delete:` finding.
 > OS_COMMAND SIMPLIFY_AUDIT [--scope=<path>] [--level=advisory|standard|aggressive]
 ```
 
-Same tags, same output line, ranked biggest cut first. Hunt list: dependencies the stdlib or
+Same tags, same output line, ranked biggest cut first. Skip VCS, dependency, build,
+vendored and generated directories. Grep for the hunt list first and open only the files that
+match. Report the 20 biggest cuts and say how many more were seen. More than ~50 source
+files and no `--scope` → ask for one first. Hunt list: dependencies the stdlib or
 platform already ships, single-implementation interfaces, factories with one product,
 wrappers that only delegate, modules exporting one thing, dead feature flags, config nobody
 reads, hand-rolled stdlib.

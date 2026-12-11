@@ -14,6 +14,16 @@ content shipped under a version number that already exists, which by precedent d
 would corrupt a little more on each pass. From v2.10.0 every publish gets its own version, so
 no new `(cont'd)` sections are added (EP-104).
 
+## v2.13.1 — bounded skill instructions
+
+Migration action: ensure `manifest.json.ai_os_version` is `2.13.1`.
+
+- **Bounded instructions** (EP-113): 13 skills, wording only. Steps that a literal model could
+  run without end now carry a cap, a scope or an exit: whole-tree reads, retries, shrinking,
+  fix attempts (a hard cap of 6 per task), generated tests, report lengths, dependency audits,
+  scaffolding and boot-time stack drift. A few contradictory step orders were fixed. Migration
+  action: covered by the Step 3 overwrite of the skill files.
+
 ## v2.13.0 — `REVIEW` command
 
 Migration action: ensure `manifest.json.ai_os_version` is `2.13.0`.
