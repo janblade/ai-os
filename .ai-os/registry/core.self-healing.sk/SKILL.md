@@ -188,6 +188,9 @@ mental checklist. This is NOT a command — it is a behavioral protocol.
    - If I haven't read a file, I should not claim to know its contents
    - If I haven't run a test, I should not claim code works
    - If I haven't checked dependencies, I should not claim compatibility
+   - Code I write is a claim too (R21): call only functions, options and properties
+     confirmed to exist in the installed version (help/dir/`--help`, imports, lock file,
+     library source). Never guess an API name.
 
 4. **Alternative Acknowledgment**: For significant technical decisions, have I
    mentioned at least one alternative approach and why I'm not recommending it?
@@ -263,9 +266,14 @@ condition you can check; don't move on until it holds.
    error, same place, same input class). Cut inputs and steps until removing anything more
    turns it green. Flaky → raise the reproduction rate (loop it, pin the seed, fix the
    clock) before going on. *Exit:* a minimal case that fails every run, or a stated rate.
+   **Localize** when a trusted reference exists (an older version, a brute-force version,
+   the spec, a hand calculation): log the state after each step of the minimal case next
+   to the reference value. The first step that differs is where phase 3's hypotheses go.
+   Read that step's code against what the state means and when it is updated.
 3. **Ranked, falsifiable hypotheses.** Write 3-5 candidate causes, most likely first, each
    with the observation that would *disprove* it. This is what R24's High/Medium/Low gate
-   grades. *Exit:* the list exists before any instrumentation.
+   grades. *Exit:* the list exists before any probe of a cause (a phase 2 reference trace
+   is observation, not a probe).
 4. **One variable at a time.** Test the top hypothesis with the smallest probe that can
    falsify it. Debug output carries one unique tag (e.g. `DBG-<short-id>`) so cleanup is a
    single grep. Disproved → next hypothesis; all disproved → back to phase 3 with what you
@@ -275,7 +283,9 @@ condition you can check; don't move on until it holds.
 5. **Regression test before the fix**, at a seam that exercises the real bug (the red
    command often becomes it). It must fail now. No such seam → report that as a finding;
    don't write a shallow test that passes either way (`core.testing.sk` anti-patterns).
-6. **Fix, then cleanup gate.** Minimal fix (Simplicity Ladder). Done only when the tag
+6. **Fix, then cleanup gate.** Minimal fix (Simplicity Ladder). Search for the same
+   pattern elsewhere and fix each instance. Re-run the whole check that failed (every
+   example and input), not only the minimal case. Done only when the tag
    greps to zero, the red command and regression test pass, and `TEST_IMPACT`'s scope is
    green — then the Verification-Before-Completion Protocol below.
 
@@ -298,6 +308,10 @@ What counts as "the same failure" (EP-91):
 - **Progress is not a loop.** The failure's signature changed — a different error, a
   different test, the same test failing further along — → that is progress; the count
   restarts. A hard problem that keeps moving is left alone.
+- **Non-converging fixes (EP-112).** Two fixes in a row that each swap one failure for a
+  new one → before a third, stop rewriting and re-check the assumptions (input format,
+  units, API behaviour in the installed version) against evidence. Not a stop and not a
+  count; the 3x rule above stays authoritative.
 - **Narration loop (EP-99).** No failure to count: you keep *saying* you will act ("let me
   grep X", "OK, let me do it", "I need to break out of this loop") and the action never
   comes. Common after context compaction, when the last visible text is a statement of

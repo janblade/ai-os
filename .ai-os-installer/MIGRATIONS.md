@@ -14,6 +14,19 @@ content shipped under a version number that already exists, which by precedent d
 would corrupt a little more on each pass. From v2.10.0 every publish gets its own version, so
 no new `(cont'd)` sections are added (EP-104).
 
+## v2.13.0 — `REVIEW` command
+
+Migration action: ensure `manifest.json.ai_os_version` is `2.13.0`.
+
+- **New command `REVIEW`** (EP-111) in `core.dev-loop.sk`: one command that runs every review
+  lens that applies to a change (general, over-engineering, UI, doc credibility). Migration
+  action: covered by the Step 3 overwrite of the skill files, `commands/index.json` and
+  `registry/index.json`.
+- **Debugging guidance** (EP-112): the Reproduce-First Diagnosis Loop localizes against a
+  reference and re-runs the whole failing check; Loop Detection flags two non-converging
+  fixes; Response Credibility forbids guessed API names; `core.testing.sk` adds a
+  Differential Check. Migration action: covered by the Step 3 overwrite of the skill files.
+
 ## v2.12.0 — GitHub Copilot hook
 
 Migration action: ensure `manifest.json.ai_os_version` is `2.12.0`.

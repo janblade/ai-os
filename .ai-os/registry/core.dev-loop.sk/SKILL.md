@@ -36,6 +36,8 @@ Response Credibility Protocol exists to catch.
 - `core.observability.sk` — logging which path was used and why
 - `core.planning.sk` (optional) — consumes a `PLAN_WRITE` plan as the task spec when one
   exists for the current work
+- `core.simplicity.sk`, `core.ux.sk` (optional) — `REVIEW` runs their review commands as
+  lenses; a lens whose skill is not installed is skipped
 
 ## Commands
 
@@ -89,13 +91,61 @@ Implement a task with a review pass — independent when possible, self-review w
 
 ---
 
+### REVIEW
+
+Review a change through every lens that applies to it, in one command. Callable on any diff,
+file or path, whether or not the code came through `DEV_IMPLEMENT_REVIEWED` or a plan.
+
+```
+> OS_COMMAND REVIEW [--target=<diff|branch|files>]
+```
+
+A request that names one lens ("review this for over-engineering", "check this form's
+accessibility", "audit the docs") is that lens's own command, not this one.
+
+**Procedure:**
+
+1. **Resolve the target** — default `git diff` against the merge base of the current branch;
+   on the default branch with nothing ahead of it, the uncommitted changes. The user named a
+   file or path → that. Nothing to review → say so and stop.
+2. **Find the spec.** In order: what the user said the change is for, an approved plan or
+   story covering it, the task file's notes, the commit messages in the target. Name the one
+   used in the report. None found → say so; the correctness check then covers internal
+   consistency only (the code against its own names, comments and tests), and
+   "unrequested work" is not reported.
+3. **Select the lenses.** A lens whose skill is not installed is skipped.
+
+   | Lens | Runs when | Procedure |
+   |---|---|---|
+   | General | always | the **Review Pass** (below) |
+   | Over-engineering | always | `core.simplicity.sk` `SIMPLIFY_REVIEW` |
+   | UI | the target contains UI code | `core.ux.sk` `UX_REVIEW` |
+   | Credibility | the target contains documentation, or changes a command, path, name or count that documentation states (search the docs for the changed names) | `core.self-healing.sk` `REVIEW_CREDIBILITY` step 2's check table, on those documents only |
+
+   The credibility lens is not the full audit: it does not read every file in scope and
+   never takes `--fix`. `REVIEW_CREDIBILITY` stays the command for that.
+4. **Run each selected lens** by its own procedure, with its own output line, tags and
+   closing line. Each keeps its scope rule: a lens does not report another lens's findings.
+   The lenses are steps of this command, so they emit no banner of their own.
+5. **Report** one section per lens, in the table's order, findings as each lens emitted
+   them. Do not merge, rank or de-duplicate across lenses. Then one line per lens that did
+   not run, with the reason (`UI: no UI code in the target`). State the Review Pass branch
+   taken (`independent reviewer` / `self-review fallback`).
+6. Report only. Apply nothing; the user decides what to act on.
+7. Log in `memory/episodic/decisions.jsonl`: the target, the lenses run, the Review Pass
+   branch.
+
+**Cost:** two passes at minimum, four at most. For one concern, use that lens's command.
+
+---
+
 ### Review Pass
 
 The second-opinion half of `DEV_IMPLEMENT_REVIEWED`, factored out so a skill that has
 **already done its own implementation** can get the review without the implementer
 dispatch. `core.planning.sk`'s `PLAN_EXECUTE` invokes this directly — once per flat plan
 at completion, once per epic story at the story-done gate (EP-67). `DEV_IMPLEMENT_REVIEWED`
-steps 2b / 3b are this same procedure.
+steps 2b / 3b are this same procedure, and `REVIEW` runs it as its general lens (EP-111).
 
 Not a standalone `OS_COMMAND` — no independent invocation, always a step of a calling
 command, so it emits no `▸ AI-OS` banner of its own (the caller already announced). The
@@ -103,8 +153,8 @@ caller emits one plain line naming the branch taken (`independent reviewer` /
 `self-review fallback`) so the check is visible.
 
 **Inputs:** the diff / changed file set, and the task spec — a plan's `## Context` +
-`## Steps`, a story's title + `### Acceptance Criteria` + `### Steps`, or the original task
-description. **Never** the
+`## Steps`, a story's title + `### Acceptance Criteria` + `### Steps`, the original task
+description, or under `REVIEW` the spec its step 2 found. **Never** the
 implementer's reasoning or self-assessment (feeding the reviewer the implementer's
 justification biases it toward agreement instead of independent judgment). Scope the diff
 to this task's files: uncommitted changes that were there before the task are not under

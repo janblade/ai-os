@@ -163,6 +163,17 @@ behavior and bugfixes, where skipping RED is how regressions get reintroduced si
    hides which change turned which one green, and the later ones get bent to fit code
    already written.
 
+### Differential Check
+
+For a rewrite, speed-up or port of existing behaviour (not for a bug fix, where the old
+output is wrong): before replacing it, copy the old version into one throwaway script and
+compare both on a few hundred small generated inputs plus the edge cases (empty, single
+item, duplicates, negatives). Keep inputs small enough that the old version finishes in
+seconds. Run it once, fix any difference, then delete the script. A difference is a bug in
+one of them; shrink that input before debugging (the Reproduce-First Diagnosis Loop in
+`core.self-healing.sk`). The old version is the independent source of expected values that
+anti-pattern 4 asks for.
+
 ---
 
 ## Common Mistakes

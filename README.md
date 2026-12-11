@@ -195,6 +195,7 @@ MaiKS commands can be invoked with **natural language** — you don't need exact
 | `PLAN_WRITE` | | Write a step-by-step plan to `memory/plans/` | *"Write up the plan for the export feature"* |
 | `PLAN_EXECUTE` | | Work an approved plan, with a review pass at the end | *"Execute the approved plan"* |
 | `DEV_IMPLEMENT_REVIEWED` | | Implement a small task without a plan, then an independent review | *"Add a /health endpoint"* |
+| `REVIEW` | | Review a change through every lens that applies: general, over-engineering, UI, doc credibility | *"Review my changes"* |
 | `SIMPLIFY_REVIEW` | `simplify` | Review a diff for over-engineering only | *"Is this diff more complex than it needs to be?"* |
 | `INFRA_DISCOVER_MODULES` | `discover` | Profile codebase to detect stack drift | *"Profile the codebase, I just added Next.js"* |
 | `INFRA_SCAFFOLD` | | Generate boilerplate project structure | *"Scaffold the project structure for me"* |
@@ -219,4 +220,4 @@ MaiKS commands can be invoked with **natural language** — you don't need exact
 
 ---
 
-*MaiKS v2.12.0*
+*MaiKS v2.13.0*

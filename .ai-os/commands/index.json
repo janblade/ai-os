@@ -741,6 +741,16 @@
       }
     },
     {
+      "name": "REVIEW",
+      "skill": "core.dev-loop.sk",
+      "description": "Review a change through every lens that applies, in one command: the Review Pass checklist (correctness, conventions, security, tests, ownership fit) and SIMPLIFY_REVIEW always; UX_REVIEW when the target contains UI code; REVIEW_CREDIBILITY's check table, on the affected documents only, when the target contains documentation or changes something documentation states. One report section per lens, findings not merged, skipped lenses named with the reason. Callable on any diff, file or path. Reports findings, applies nothing. A request that names one lens (over-engineering, security, accessibility, doc accuracy) routes to that lens's own command, not here (EP-111)",
+      "parameters": {
+        "target": {
+          "type": "string"
+        }
+      }
+    },
+    {
       "name": "DEV_IMPLEMENT_REVIEWED",
       "skill": "core.dev-loop.sk",
       "description": "Implement a task with independent subagent review where the host supports it, honestly-labeled same-agent fallback otherwise. BOOT.md §4 routes a plan-less 'implement this feature/endpoint/function' request here by default (EP-67); its Review Pass sub-procedure is also invoked standalone by PLAN_EXECUTE (once per flat plan, once per epic story)",
