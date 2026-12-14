@@ -23,8 +23,8 @@ exists when this skill is installed — and covers the direction those two don't
 or retracting an existing entry that turned out to be wrong, rather than adding a new one.
 
 Neither command is this skill's concern when someone just wants to pause — that's `WRAP`
-(session-summary write only, no promotion, not documented here because there's nothing to
-verify or gate). Don't let "wrap up for the day" get routed to `MEMORY_CONSOLIDATE` — that
+(session-summary write plus session signals — see Session Signals below — no promotion,
+nothing to verify or gate). Don't let "wrap up for the day" get routed to `MEMORY_CONSOLIDATE` — that
 was a real bug (fixed) where the `wrap` alias pointed at full consolidation, meaning taking
 a break could silently promote whatever happened to pass the accept gate at that moment.
 
@@ -167,6 +167,10 @@ to `decisions.archive.jsonl` (per `BOOT.md` §9) rather than leaving them to acc
 Processed = promoted, or judged not promotable in this pass. A line you haven't read, or a
 candidate still waiting on the accept gate, stays.
 
+**Signal rotation** (EP-119, run every time, cheap): `memory/episodic/signals.jsonl` keeps
+its newest 200 lines; move older ones, unchanged, to the end of `signals.archive.jsonl`
+(create it if missing). Count lines with a search, never read either file whole.
+
 **Progress rotation** (EP-100, run every time, cheap): `progress.md` keeps the 10 highest-numbered EP
 sections plus any not yet `APPLIED`/`ROLLED_BACK`/`REJECTED`. Move every other EP section, whole and
 unchanged, to the end of `progress.archive.md` (create it if missing). Don't read either
@@ -185,6 +189,62 @@ or were explicitly denied `core.memory.sk`'s promotion gate at retro time. Plans
 `draft`/`approved`/`in-progress` are left alone regardless of age — an old open plan is a
 signal, not clutter. A plan whose `Task file:` no longer exists and that isn't
 `done`/`abandoned` → flag to the user, don't auto-prune.
+
+**Lesson prompt** (EP-119, run every time, cheap): count the `signals.jsonl` lines whose
+`ts` is later than `lessons.md`'s `Reflected through:` line (compare as instants: offsets
+differ; the file is at most 200 lines, so reading it whole is fine). 3 or more → end the report with
+one line: "N session signals since the last reflection — run `LEARN_REFLECT` to review
+them." Never run it from here.
+
+---
+
+### LEARN_REFLECT
+
+Turn repeated session signals into lessons the user approves (EP-119; reflection and
+evidence gate from google-research/harness2's experience step, via EP-114).
+
+```
+> OS_COMMAND LEARN_REFLECT
+```
+
+**Procedure:**
+1. Read `memory/episodic/signals.jsonl` (at most 200 lines; rotation keeps it there) and
+   `memory/procedural/lessons.md` (missing → create it with the template from
+   `INSTALL_PROMPT.md` Step 4 item 14). No signals → say so and stop. Compare `ts` values as
+   instants, never as strings: offsets differ.
+2. Group signals that point at the same fix: same `command` (or none) and the same
+   underlying complaint, not just the same kind.
+3. A group becomes a candidate only with signals from **2 or more sessions**: different
+   `session_id`, or different days when ids are missing. One session, however emphatic, is
+   not a pattern.
+4. Drop a candidate that repeats a lesson already in `## Lessons`, or one in `## Rejected`
+   unless a signal later than that rejection's `newest signal` ts supports it. A signal that says an existing
+   lesson was wrong → propose retiring that lesson instead.
+5. Propose **at most 3**, strongest evidence first, each as:
+   ```
+   cue: <the situation, as a pattern, not this one session's facts>
+   lesson: <what to do differently, checkable; names the command it applies to>
+   evidence: <each signal: its ts and quoted evidence>
+   confidence: <high|medium|low, and why>
+   ```
+   Use exactly these four labels, one per line, one block per lesson — no table. No
+   candidate survives → reply "No lesson: <why>", propose none, and set `Reflected through:`
+   to the newest signal `ts` read (bookkeeping only, so `MEMORY_CONSOLIDATE` stops prompting
+   for the same signals). That is a normal result, not a failure.
+6. Wait for the user, who keeps or rejects each proposal in one reply. Write no lesson
+   before they answer.
+7. Approved → append each to `## Lessons` in `lessons.md`:
+   `### L-<n> · <COMMAND or ANY>` (the heading is how a running command finds its lessons;
+   `ANY` only when no single command fits), then the four lines and `added: <date>`.
+   Rejected → one line each under `## Rejected`:
+   `<date> · <cue> · newest signal <ts> · <reason, if given>`. Then set `Reflected through:` to the newest signal
+   `ts` read, and log one `decisions.jsonl` line listing the lessons kept.
+8. More than 25 lessons → before adding, propose which to retire (contradicted, unused,
+   oldest) and remove only what the user agrees to.
+
+Writes only `lessons.md` and one decision line — never a skill, command or rule file (an
+update would overwrite those; `lessons.md` is the project's own). An approved lesson is a
+memory entry logged in `decisions.jsonl`, not an EP (`core.evolution.sk`, `EVOLVE_PROPOSE`).
 
 ---
 
@@ -272,6 +332,34 @@ ask again about that file.
    a side note once the task file is already loaded/created.
 
 ---
+
+## Session Signals
+
+At session end, `WRAP`, `MEMORY_CONSOLIDATE` and `TASK_CLOSE` append 0–3 lines to
+`memory/episodic/signals.jsonl` — what this session showed about how the framework worked,
+raw material for lessons later (EP-119). One line each:
+
+```json
+{"ts": "<ISO 8601, system clock>", "session_id": "<id or null>", "command": "<command the signal is about, or null>", "kind": "correction|retry|redo|misroute", "evidence": "<the user's words, quoted, max 200 chars; or a file path / commit sha>"}
+```
+
+- `correction`: the user told the agent it did something wrong or should do it differently.
+- `retry`: a check (test, build, lint) failed, the approach changed, then it passed.
+- `redo`: work was reverted or done over (a revert commit, a file restored, "undo that").
+- `misroute`: a command was started and abandoned for another one.
+
+Rules:
+- Only what is visible in THIS session's messages and tool results. No evidence -> no
+  signal. A clean session writes none; zero lines is the normal case.
+- Never record praise, the agent's own self-assessment, or guesses about what the user
+  felt.
+- Quote the user exactly; shorten with `…`, never paraphrase inside the quotes. Mask
+  anything that looks like a credential (R11).
+- One line per distinct event: the same kind and evidence twice is one signal.
+- Off switch: a `Signals: off` line in `memory/procedural/lessons.md` → write none (search
+  for the line; no line or no file means on).
+- Signals are never acted on directly. A lesson needs signals from 2 or more sessions,
+  reviewed by the user (EP-119 Story 2).
 
 ## Why Task Memory Isn't Semantic Memory
 

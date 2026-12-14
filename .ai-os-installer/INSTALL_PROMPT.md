@@ -149,6 +149,7 @@ touch `genome/project_genome.json` (6 resets its indicators, 12 its `environment
 11. **`PUBLISH` (project-only command, EP-76)**: Same rationale and same treatment as items 8–9. `PUBLISH` is MaiKS's own mechanism for shipping this repo's `.ai-os/`/`.ai-os-installer/` to the separate public `ai-os` distribution repo — an installed project has no such second repo to publish to. Remove its entry from `.ai-os/commands/index.json`'s command list, remove the string `"PUBLISH"` from `core.evolution.sk`'s `commands` array in `.ai-os/registry/index.json`, and remove the `"publish"` key from `.ai-os/commands/aliases.json`. Leave `core.evolution.sk/SKILL.md`'s `### PUBLISH` section in place (documentation only, harmless once unregistered).
 12. **`.ai-os/genome/project_genome.json` environment facts (EP-90)** — one edit with item 6's genome reset: Set `environment_facts` to `[]`. Keep the `_environment_facts` note beside it unchanged. Whatever the list held was learned by running commands in MaiKS's own repository (how *its* tests are invoked, for one) and would be read as fact on the new project's every boot. The new project fills its own list as it works (`core.infra.sk`, Environment Facts).
 13. **`EVOLVE_HARNESS` (project-only command, EP-114)**: Same rationale and same treatment as items 8–9. `EVOLVE_HARNESS` runs `tools/harness/`, which exists only in MaiKS's own dev repo and is never copied to a project. Remove its entry from `.ai-os/commands/index.json`'s command list and remove the string `"EVOLVE_HARNESS"` from `core.evolution.sk`'s `commands` array in `.ai-os/registry/index.json`. It has no alias. Leave `core.evolution.sk/SKILL.md`'s `### EVOLVE_HARNESS` section in place (documentation only, harmless once unregistered).
+14. **`.ai-os/memory/episodic/signals.jsonl`, `signals.archive.jsonl` and `.ai-os/memory/procedural/lessons.md` (EP-119)**: Empty `signals.jsonl`, creating it if missing, and delete `signals.archive.jsonl` if present — they quote the distributing repo's own users (corrections, reverts) and must never reach a new project or the public copy. Reset `lessons.md` to its template: keep everything above `Reflected through:` except that a `Signals:` line becomes `Signals: on`, set that line to `Reflected through: none`, and leave the `## Lessons` and `## Rejected` headings with nothing under them. Those lessons were learned in the distributing repo, not the new project.
 
 
 ## Step 5: Verify Integrity & Gitignore
@@ -157,6 +158,8 @@ touch `genome/project_genome.json` (6 resets its indicators, 12 its `environment
 ```text
 # AI OS Ephemeral Memory
 .ai-os/memory/episodic/sessions.jsonl
+.ai-os/memory/episodic/signals.jsonl
+.ai-os/memory/episodic/signals.archive.jsonl
 .ai-os/memory/episodic/last_session.json
 .ai-os/memory/episodic/session_override.json
 .ai-os/progress.md

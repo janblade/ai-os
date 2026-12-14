@@ -11,6 +11,7 @@
     "architect": "ARCHITECT_PLAN",
     "feature": "PLAN_BRAINSTORM",
     "retro": "PLAN_RETRO",
+    "learn": "LEARN_REFLECT",
     "discover": "INFRA_DISCOVER_MODULES",
     "wrap": "WRAP",
     "consolidate": "MEMORY_CONSOLIDATE",

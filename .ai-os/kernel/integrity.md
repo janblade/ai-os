@@ -30,6 +30,7 @@
 .ai-os/memory/episodic/decisions.jsonl
 .ai-os/memory/episodic/sessions.jsonl
 .ai-os/memory/episodic/last_session.json
+.ai-os/memory/episodic/signals.jsonl
 .ai-os/memory/semantic/project_knowledge.md
 .ai-os/memory/semantic/patterns.json
 .ai-os/memory/semantic/knowledge/architecture_overview.md

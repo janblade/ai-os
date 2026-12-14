@@ -32,7 +32,8 @@ Propose a system evolution.
 
 An evolution changes the framework's own behaviour: a skill, command, alias, workflow, rule
 or a procedural memory file. Not an evolution, no EP: task notes, `decisions.jsonl` lines,
-session summaries, promotions via `TASK_CLOSE`/`MEMORY_CONSOLIDATE`, the project's own code,
+session summaries, promotions via `TASK_CLOSE`/`MEMORY_CONSOLIDATE`, lessons the user
+approved through `LEARN_REFLECT` (logged in `decisions.jsonl`), the project's own code,
 and typo or formatting fixes that change no instruction.
 
 **Procedure:**
@@ -321,7 +322,7 @@ via `INSTALL_PROMPT.md` Step 4's existing rules, reused rather than duplicated.
    hand-edit between runs.
 3. **Copy.** Copy this repo's current `.ai-os/`, `.ai-os-installer/`, `README.md`, and
    `docs/` into the scratch clone, overwriting whatever was there before.
-4. **Strip.** Apply `INSTALL_PROMPT.md` Step 4 items 1–13 verbatim to the copied
+4. **Strip.** Apply `INSTALL_PROMPT.md` Step 4 items 1–14 verbatim to the copied
    `.ai-os/` — the exact rules a fresh install already applies (dev-history reset,
    project-only command/playbook/workflow purge). Don't restate those rules here; read
    and apply the file directly so the two can't drift apart.

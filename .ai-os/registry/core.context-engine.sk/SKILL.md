@@ -59,7 +59,11 @@ Assemble optimal context for a task.
 2. **Active code patterns** — Relevant entries from `memory/semantic/patterns.json`
 3. **Recent decisions** — Last 3-5 relevant entries from `decisions.jsonl`
 4. **Project knowledge** — Relevant sections from `project_knowledge.md`
-5. **Procedural memory** — Matching workflows from `workflows.json`
+5. **Procedural memory** — Matching workflows from `workflows.json`; when a command runs,
+   the `### L-` lessons in `memory/procedural/lessons.md` whose heading names it or `ANY`
+   (found by search, never the whole file, never at boot — BOOT.md §8). A lesson is this
+   project's correction of the command's defaults: follow it unless the user or the task
+   says otherwise
 6. **Related test files** — Tests for modules being modified
 7. **Configuration files** — Relevant configs for affected systems
 

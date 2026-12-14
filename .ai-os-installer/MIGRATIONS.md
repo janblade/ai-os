@@ -14,6 +14,30 @@ content shipped under a version number that already exists, which by precedent d
 would corrupt a little more on each pass. From v2.10.0 every publish gets its own version, so
 no new `(cont'd)` sections are added (EP-104).
 
+## v2.14.0 — learn from use (session signals, LEARN_REFLECT, lessons)
+
+Migration action: ensure `manifest.json.ai_os_version` is `2.14.0`.
+
+- **Session signals** (EP-119 Story 1): `WRAP`, `MEMORY_CONSOLIDATE` and `TASK_CLOSE` append
+  0–3 evidence lines to `memory/episodic/signals.jsonl` (`core.memory.sk`, Session Signals).
+  Migration action: create `.ai-os/memory/episodic/signals.jsonl` empty if missing; never
+  touch an existing one. In the project's `.gitignore`, add
+  `.ai-os/memory/episodic/signals.jsonl` and `.ai-os/memory/episodic/signals.archive.jsonl`
+  under `# AI OS Ephemeral Memory` if either line is missing — signals quote the user and
+  stay on their machine.
+- **`LEARN_REFLECT`** (EP-119 Story 2) in `core.memory.sk`, alias `learn`: proposes lessons
+  from signals in 2 or more sessions; the user approves each. Migration action: if
+  `.ai-os/memory/procedural/lessons.md` is missing, create it from the template in
+  `INSTALL_PROMPT.md` Step 4 item 14 (never copy the update source's file, which may hold
+  another project's lessons); never touch an existing one (it holds the project's own approved lessons). The command entry,
+  registry string and alias come in with the normal merge.
+- **Off switch** (EP-119 Story 4): `Signals: off` in `lessons.md` stops recording. Migration
+  action: none; a `lessons.md` without the line records signals, as before.
+- **Lessons at command time** (EP-119 Story 3): `BOOT.md` §8 tells a running command to read
+  the `### L-` lessons whose heading names it or `ANY`, by search, never at boot
+  (`core.context-engine.sk`, priority 5). Migration action: none; `BOOT.md` and the
+  registry come in with the update.
+
 ## v2.13.2 — `plan` alias; WRAP session fields
 
 Migration action: ensure `manifest.json.ai_os_version` is `2.13.2`.

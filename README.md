@@ -70,6 +70,20 @@ Kernel space (`BOOT.md`, `manifest.json`, `kernel/`, `rules/`, `genome/archetype
 
 *Both gates exist because a true description of a change that was later reverted is still a bad thing to remember as "how it works".*
 
+### How your AI OS learns
+
+Your install gets better at *your* project as you use it, in three steps:
+
+1. **Signals.** When a session ends (`WRAP`, `MEMORY_CONSOLIDATE`, `TASK_CLOSE`), the agent writes up to three lines to `.ai-os/memory/episodic/signals.jsonl`, and only when something visibly went wrong: you corrected it (your words, quoted), a test failed and passed after a change of approach, work was reverted, or a command was abandoned for another. A clean session writes nothing. Praise and guesses about your mood are never recorded, and anything that looks like a credential is masked.
+2. **Lessons, approved by you.** `LEARN_REFLECT` (alias `learn`) reads the signals and proposes at most three lessons, each as a cue, the lesson, its evidence and a confidence. A lesson needs signals from at least two different sessions; one complaint is never enough. Nothing is written until you keep or reject each one. Kept lessons go to `.ai-os/memory/procedural/lessons.md`; rejected ones are not proposed again unless newer signals back them. `MEMORY_CONSOLIDATE` suggests the command once three new signals have built up.
+3. **Use.** When a command runs, the agent searches `lessons.md` for the lessons filed under that command (or `ANY`) and follows them. The file is never read at boot, so it costs nothing until it is relevant. In a test with a seeded lesson ("run the tests with `-W error`"), the agent followed it in 2 of 2 runs and caught an error that runs without the lesson reported as "all passed".
+
+**What stays where.** `signals.jsonl` quotes you, so the installer adds it to `.gitignore`: it stays on your machine and is never committed, published or sent anywhere. `lessons.md` is a normal project file. Commit it and your team shares what was learned; edit or delete any lesson by hand. Installs and updates never copy another project's signals or lessons.
+
+**Turning it off.** Change the line `Signals: on` in `lessons.md` to `Signals: off` (committed, so it applies to the whole team), and delete `signals.jsonl` to drop what was recorded. Lessons already in the file still apply; delete them too to stop all learning.
+
+Learning never edits skills, commands or rules. Those change only through evolution proposals you approve (`EVOLVE_PROPOSE`), so an update can't overwrite what your project learned.
+
 ---
 
 ## Installation & Upgrade Guide
@@ -106,7 +120,8 @@ your-project/
 │   ├── genome/                      # Detected stack DNA & Archetypes
 │   ├── memory/                      
 │   │   ├── episodic/                # decisions.jsonl, sessions.jsonl, last_session.json,
-│   │   │                            # decisions.archive.jsonl (rotated on consolidation)
+│   │   │                            # decisions.archive.jsonl (rotated on consolidation),
+│   │   │                            # signals.jsonl (session signals, never committed)
 │   │   ├── semantic/                # project_knowledge.md (index) + knowledge/*.md + patterns.json
 │   │   │                            # + generated/ (regenerable caches, e.g. dataflow_map.json)
 │   │   ├── procedural/              # workflows.json + playbooks.md
@@ -209,6 +224,7 @@ MaiKS commands can be invoked with **natural language** — you don't need exact
 | `TASK_CLOSE` | `close` | Execute the Consolidation Protocol | *"I'm done with this branch, summarize and close the task"* |
 | `MEMORY_CONSOLIDATE`| `consolidate`| Extract rules into semantic memory | *"Extract the rules we just learned into memory"* |
 | `MEMORY_AMEND` | `amend` | Correct or retract a semantic-memory entry that turned out wrong | *"That convention in the docs is actually what caused this bug"* |
+| `LEARN_REFLECT` | `learn` | Propose lessons from repeated session signals; you approve each one | *"What should you learn from my last few sessions?"* |
 | `EVOLVE_PROPOSE` | `propose` | Draft a PDCA system upgrade | *"Propose a new command to automate docker builds"* |
 | `EVOLVE_APPLY` | `apply` | Apply an approved evolution | *"That proposal looks good, apply it"* |
 
@@ -220,4 +236,4 @@ MaiKS commands can be invoked with **natural language** — you don't need exact
 
 ---
 
-*MaiKS v2.13.2*
+*MaiKS v2.14.0*

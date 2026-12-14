@@ -42,19 +42,19 @@
     {
       "name": "WRAP",
       "type": "built-in",
-      "description": "Pause the session without promoting anything. Writes the session summary to sessions.jsonl and overwrites last_session.json (including a `next_action` field: one concrete command or file read, not prose; the next session runs it as its first tool call, EP-99; if no work is in progress, set it to null -- not a placeholder like 'ask the user', and not task_identity.py, which boot §2 step 4 already runs) so the next boot has continuity — that's it. Timestamps come from the system clock (run `date` first); no clock -> write the date only, never an invented time such as T00:00:00. Does not touch task memory, does not run the verify/accept gate, does not write to semantic memory, does not rotate decisions.jsonl. Use this for 'taking a break' / 'stopping for now' — use MEMORY_CONSOLIDATE or TASK_CLOSE when the work is actually confirmed and ready to promote.",
+      "description": "Pause the session without promoting anything. Writes the session summary to sessions.jsonl and overwrites last_session.json (including a `next_action` field: one concrete command or file read, not prose; the next session runs it as its first tool call, EP-99; if no work is in progress, set it to null -- not a placeholder like 'ask the user', and not task_identity.py, which boot §2 step 4 already runs) so the next boot has continuity, and appends 0-3 session signals to signals.jsonl (core.memory.sk, Session Signals) — that's it. Timestamps come from the system clock (run `date` first); no clock -> write the date only, never an invented time such as T00:00:00. Does not touch task memory, does not run the verify/accept gate, does not write to semantic memory, does not rotate decisions.jsonl. Use this for 'taking a break' / 'stopping for now' — use MEMORY_CONSOLIDATE or TASK_CLOSE when the work is actually confirmed and ready to promote.",
       "usage": "> OS_COMMAND WRAP"
     },
     {
       "name": "MEMORY_CONSOLIDATE",
       "type": "built-in",
-      "description": "Deliberate promotion pass — invoke this when the work is actually confirmed and ready, not just when you're pausing (see WRAP for that). Extract rules from decisions/episodic logs to semantic memory (verify-before-promote, diff-before-delete, dedup — see core.memory.sk), then archive processed decisions.jsonl entries to decisions.archive.jsonl and sweep tasks/ for orphaned files whose branch no longer exists. On a feature/ticket branch, excludes the active task file entirely (untouched until TASK_CLOSE). On a protected branch (main/master/develop/release), the task file there is rolling working memory, not a ticket file — apply the same verify/accept gate as TASK_CLOSE to its contents, promote what qualifies, then remove only the promoted or resolved entries (never clear the file, don't archive it as if a ticket finished). Also writes the session summary to sessions.jsonl and overwrites last_session.json (timestamps as in WRAP).",
+      "description": "Deliberate promotion pass — invoke this when the work is actually confirmed and ready, not just when you're pausing (see WRAP for that). Extract rules from decisions/episodic logs to semantic memory (verify-before-promote, diff-before-delete, dedup — see core.memory.sk), then archive processed decisions.jsonl entries to decisions.archive.jsonl and sweep tasks/ for orphaned files whose branch no longer exists. On a feature/ticket branch, excludes the active task file entirely (untouched until TASK_CLOSE). On a protected branch (main/master/develop/release), the task file there is rolling working memory, not a ticket file — apply the same verify/accept gate as TASK_CLOSE to its contents, promote what qualifies, then remove only the promoted or resolved entries (never clear the file, don't archive it as if a ticket finished). Also writes the session summary to sessions.jsonl and overwrites last_session.json (timestamps as in WRAP), and appends session signals as WRAP does.",
       "usage": "> OS_COMMAND MEMORY_CONSOLIDATE"
     },
     {
       "name": "TASK_CLOSE",
       "type": "built-in",
-      "description": "Full procedure in core.memory.sk. Resolves the task file for [branch] (default: current branch, resolved via scripts/task_identity.py per BOOT.md §2), verifies claims before promoting them to semantic memory, dedups against existing knowledge entries, then physically MOVEs the task file from .ai-os/memory/tasks/ to .ai-os/memory/archived_tasks/. Also writes the session summary to sessions.jsonl and last_session.json (timestamps as in WRAP).",
+      "description": "Full procedure in core.memory.sk. Resolves the task file for [branch] (default: current branch, resolved via scripts/task_identity.py per BOOT.md §2), verifies claims before promoting them to semantic memory, dedups against existing knowledge entries, then physically MOVEs the task file from .ai-os/memory/tasks/ to .ai-os/memory/archived_tasks/. Also writes the session summary to sessions.jsonl and last_session.json (timestamps as in WRAP), and appends session signals as WRAP does.",
       "usage": "> OS_COMMAND TASK_CLOSE [branch]"
     }
   ],
@@ -283,6 +283,12 @@
           "default": false
         }
       }
+    },
+    {
+      "name": "LEARN_REFLECT",
+      "skill": "core.memory.sk",
+      "description": "Reads memory/episodic/signals.jsonl and proposes at most 3 lessons (cue, lesson, evidence, confidence), each backed by signals from 2 or more sessions; none otherwise. Writes no lesson until the user approves; approved lessons go to memory/procedural/lessons.md tagged with their command, rejected ones are remembered and not re-proposed. Never edits skills, commands or rules (EP-119).",
+      "usage": "> OS_COMMAND LEARN_REFLECT"
     },
     {
       "name": "MEMORY_AMEND",
