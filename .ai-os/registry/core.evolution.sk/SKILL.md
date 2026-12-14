@@ -201,6 +201,44 @@ so that cost is paid only when asked for.
 
 ---
 
+### EVOLVE_HARNESS
+
+**Project-only** — like `EVOLVE_BENCHMARK`, stripped from installs (`INSTALL_PROMPT.md`
+Step 4) and never merged in on upgrade; `tools/harness/` exists only in this repo. Where
+`EVOLVE_BENCHMARK` reads other frameworks, this measures our own: real agent runs on a probe
+task, improver sessions that edit copies of the framework from those runs, a run of each
+copy, then the grades (EP-114; method from google-research/harness2, Apache-2.0, commit
+`6868817`, see `tools/harness/README.md`).
+
+```
+> OS_COMMAND EVOLVE_HARNESS --task=<id> [--k=1] [--mode=seq|par]
+```
+
+**Procedure:**
+1. **Task.** No `--task` → list the ids in `tools/harness/tasks.json` and ask. Python as
+   the genome's environment facts say (`loop.py` needs it and `git`).
+2. **Cost gate.** Run `python tools/harness/loop.py run --tag <new tag> --task <id> --k <k>
+   --mode <mode>` WITHOUT `--yes`: it spends nothing and prints the run count and worst
+   case. Show both to the user and wait for an explicit go-ahead — a routing match is not
+   one. Each paid run costs real money.
+3. **Run** the same line with `--yes`, in the background (often 30–60 min at k=1). The
+   same tag resumes where it stopped, unless the framework itself changed meanwhile.
+4. **Read** the `report:` path it prints (`tools/harness/runs/<tag>/loop/<task>/<mode>-k<k>/
+   report.json`): base vs finals passed, the
+   chosen copy's changed files and kernel files, always-on size, and the library entry.
+   One run per harness is weak evidence — report it as a lead, not a result.
+5. **Propose.** The chosen copy changed files AND passed where a base run failed → one new
+   `EP-{n}` in `progress.md` (`EVOLVE_PROPOSE` template), Status `PROPOSED`. Evidence: the
+   report path, base/final pass counts, the diff (`tools/harness/library/<task>/<tag>-<mode>
+   -k<k>/changes.diff` when a lesson was filed, else `harnesses/<chosen>` against
+   `harnesses/base` beside the report), the lesson if one was filed. Source (R27): this
+   command, its tag, and harness2's method. Never apply it here: review it like any other
+   proposal; kernel files in it need the R3 phrase. Otherwise → report only, no EP; the
+   library entry, if any, is the record.
+6. Counts toward the 5-evolutions-per-conversation rate limit like any other proposal.
+
+---
+
 ### RELEASE
 
 **Project-only** — specific to MaiKS's own dev repo, like `EVOLVE_BENCHMARK`. Its
@@ -283,7 +321,7 @@ via `INSTALL_PROMPT.md` Step 4's existing rules, reused rather than duplicated.
    hand-edit between runs.
 3. **Copy.** Copy this repo's current `.ai-os/`, `.ai-os-installer/`, `README.md`, and
    `docs/` into the scratch clone, overwriting whatever was there before.
-4. **Strip.** Apply `INSTALL_PROMPT.md` Step 4 items 1–12 verbatim to the copied
+4. **Strip.** Apply `INSTALL_PROMPT.md` Step 4 items 1–13 verbatim to the copied
    `.ai-os/` — the exact rules a fresh install already applies (dev-history reset,
    project-only command/playbook/workflow purge). Don't restate those rules here; read
    and apply the file directly so the two can't drift apart.

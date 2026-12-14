@@ -3,5 +3,6 @@
   "started": null,
   "ended": null,
   "summary": null,
-  "next_up": null
+  "next_up": null,
+  "next_action": null
 }

@@ -190,9 +190,9 @@ MaiKS commands can be invoked with **natural language** — you don't need exact
 ### Planning & Infrastructure
 | Command | Alias | Description | Example Prompt |
 |---|---|---|---|
-| `ARCHITECT_PLAN` | `plan` | Greenfield only: interview an idea into an architecture plan and scaffold | *"I have an idea for a recipe app and nothing is built yet"* |
+| `ARCHITECT_PLAN` | `architect` | Greenfield only: interview an idea into an architecture plan and scaffold | *"I have an idea for a recipe app and nothing is built yet"* |
 | `PLAN_BRAINSTORM` | `feature` | Clarify a feature or change inside this project before planning it | *"Let's plan a new user dashboard feature"* |
-| `PLAN_WRITE` | | Write a step-by-step plan to `memory/plans/` | *"Write up the plan for the export feature"* |
+| `PLAN_WRITE` | `plan` | Write a step-by-step plan to `memory/plans/` | *"Write up the plan for the export feature"* |
 | `PLAN_EXECUTE` | | Work an approved plan, with a review pass at the end | *"Execute the approved plan"* |
 | `DEV_IMPLEMENT_REVIEWED` | | Implement a small task without a plan, then an independent review | *"Add a /health endpoint"* |
 | `REVIEW` | | Review a change through every lens that applies: general, over-engineering, UI, doc credibility | *"Review my changes"* |
@@ -220,4 +220,4 @@ MaiKS commands can be invoked with **natural language** — you don't need exact
 
 ---
 
-*MaiKS v2.13.1*
+*MaiKS v2.13.2*

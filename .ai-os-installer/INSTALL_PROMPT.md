@@ -119,7 +119,7 @@ Since Step 1 copied `.ai-os/` directly from the MaiKS package, it still contains
 Using your file editing tools, reset the following files to prevent context pollution. Items
 1–7 each target an independent file — batch them as parallel tool calls. Two exceptions share
 files, so do each pair in one pass per shared file rather than editing the same file twice:
-items 8 and 9 both touch `commands/index.json` and `registry/index.json`; items 6 and 12 both
+items 8, 9, 11 and 13 all touch `commands/index.json` and `registry/index.json`; items 6 and 12 both
 touch `genome/project_genome.json` (6 resets its indicators, 12 its `environment_facts`).
 1. **`.ai-os/memory/semantic/project_knowledge.md`**: Overwrite with the default Indexed Knowledge Index template:
    ```markdown
@@ -148,6 +148,7 @@ touch `genome/project_genome.json` (6 resets its indicators, 12 its `environment
 10. **Project-only procedural memory (EP-75)**: Same non-inheritance class as items 8–9, one level down — a *playbook or workflow entry* about MaiKS's own dev process, rather than a whole command. (a) In `.ai-os/memory/procedural/playbooks.md`, delete any `## Playbook:` section whose heading line is immediately followed by a `**Project-only**` line — remove through the next `## Playbook:` heading or end of file, whichever comes first. (b) In `.ai-os/memory/procedural/workflows.json`, remove any entry in the `workflows` array where `"project_only": true`. Leave every other playbook/workflow untouched — these are generic starting templates meant for any project, not MaiKS-specific.
 11. **`PUBLISH` (project-only command, EP-76)**: Same rationale and same treatment as items 8–9. `PUBLISH` is MaiKS's own mechanism for shipping this repo's `.ai-os/`/`.ai-os-installer/` to the separate public `ai-os` distribution repo — an installed project has no such second repo to publish to. Remove its entry from `.ai-os/commands/index.json`'s command list, remove the string `"PUBLISH"` from `core.evolution.sk`'s `commands` array in `.ai-os/registry/index.json`, and remove the `"publish"` key from `.ai-os/commands/aliases.json`. Leave `core.evolution.sk/SKILL.md`'s `### PUBLISH` section in place (documentation only, harmless once unregistered).
 12. **`.ai-os/genome/project_genome.json` environment facts (EP-90)** — one edit with item 6's genome reset: Set `environment_facts` to `[]`. Keep the `_environment_facts` note beside it unchanged. Whatever the list held was learned by running commands in MaiKS's own repository (how *its* tests are invoked, for one) and would be read as fact on the new project's every boot. The new project fills its own list as it works (`core.infra.sk`, Environment Facts).
+13. **`EVOLVE_HARNESS` (project-only command, EP-114)**: Same rationale and same treatment as items 8–9. `EVOLVE_HARNESS` runs `tools/harness/`, which exists only in MaiKS's own dev repo and is never copied to a project. Remove its entry from `.ai-os/commands/index.json`'s command list and remove the string `"EVOLVE_HARNESS"` from `core.evolution.sk`'s `commands` array in `.ai-os/registry/index.json`. It has no alias. Leave `core.evolution.sk/SKILL.md`'s `### EVOLVE_HARNESS` section in place (documentation only, harmless once unregistered).
 
 
 ## Step 5: Verify Integrity & Gitignore

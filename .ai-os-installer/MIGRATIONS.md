@@ -14,6 +14,32 @@ content shipped under a version number that already exists, which by precedent d
 would corrupt a little more on each pass. From v2.10.0 every publish gets its own version, so
 no new `(cont'd)` sections are added (EP-104).
 
+## v2.13.2 — `plan` alias; WRAP session fields
+
+Migration action: ensure `manifest.json.ai_os_version` is `2.13.2`.
+
+- **`plan` alias** (EP-115): `ai-os plan` now runs `PLAN_WRITE`, the in-project planner; it
+  pointed at `ARCHITECT_PLAN`, which is for a project that doesn't exist yet. New alias
+  `architect` runs `ARCHITECT_PLAN`. Migration action: in `commands/aliases.json`, if the
+  `plan` key's value is exactly `"ARCHITECT_PLAN"`, set it to `"PLAN_WRITE"`; any other value
+  is the user's own choice, leave it. Add `"architect": "ARCHITECT_PLAN"` if the key is missing.
+  Like the v2.4.0 `wrap` fix, this one key is corrected despite the preserve-customizations
+  merge, because the stock value was the bug.
+- **`EVOLVE_HARNESS`** (EP-114): a project-only command of the framework's own dev repo,
+  like `EVOLVE_BENCHMARK`. No migration action: `UPDATE_PROMPT.md` Step 3 never merges it
+  in, and `INSTALL_PROMPT.md` Step 4 item 13 strips it from fresh installs.
+- **WRAP `next_action` in an empty session** (EP-116): WRAP's description in
+  `commands/index.json` now says to write null when no work is in progress, not "ask the
+  user" prose and not `task_identity.py` (boot already runs it). Taken in by the normal
+  `commands/index.json` merge; no separate action.
+- **`next_action` rule in the hot core** (EP-117): `BOOT.md` §9's SESSIONS paragraph now
+  states that `next_action` is one runnable command or file read and "ask the user …" goes in
+  `next_up`. Kernel text, replaced with `BOOT.md` by the normal update; no separate action.
+- **Real session timestamps** (EP-118): WRAP's description says timestamps come from the
+  system clock (run `date` first), and without one the date alone, never an invented time
+  such as `T00:00:00`; MEMORY_CONSOLIDATE and TASK_CLOSE point to it. Taken in by the normal
+  `commands/index.json` merge; no separate action.
+
 ## v2.13.1 — bounded skill instructions
 
 Migration action: ensure `manifest.json.ai_os_version` is `2.13.1`.
