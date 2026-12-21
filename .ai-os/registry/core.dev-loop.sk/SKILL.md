@@ -109,12 +109,39 @@ accessibility", "audit the docs") is that lens's own command, not this one.
 1. **Resolve the target** — default `git diff` against the merge base of the current branch;
    on the default branch with nothing ahead of it, the uncommitted changes. The user named a
    file or path → that. Nothing to review → say so and stop.
+   A pull request → its diff against its own base branch; that base is "the base code"
+   below. Several pull requests → steps 2-8 once per pull request.
 2. **Find the spec.** In order: what the user said the change is for, an approved plan or
    story covering it, the task file's notes, the commit messages in the target. Name the one
    used in the report. None found → say so; the correctness check then covers internal
    consistency only (the code against its own names, comments and tests), and
    "unrequested work" is not reported.
-3. **Select the lenses.** A lens whose skill is not installed is skipped.
+   A pull request's description, or a fix commit's message, counts here as the stated
+   intent: what the author says the change is for. Its account of the cause is a claim
+   that step 3 checks, not part of the spec.
+3. **Problem and right fix** — only when the target is a pull request or a bug fix (the
+   spec or the commits say the change fixes a failure); otherwise skip it and say so in
+   the report. The orchestrator does this itself, before any lens:
+   a. **Problem, from the base code.** Trace the failure in the code as it was before the
+      change and state it in your own words with `file:line`. Label each cause `CONFIRMED`
+      (the lines read show it happens) or `PLAUSIBLE` (it fits the code; name what only a
+      run can show). `CONFIRMED` is a reading claim, not R24's High, which needs the
+      failure reproduced (`core.self-healing.sk`, Reproduce-First Diagnosis Loop phase 1):
+      list that run as verification owed. A pull request that adds behaviour instead of
+      fixing it: the problem is what the base code lacks and where it would attach.
+   b. **Right fix, before judging the diff.** The smallest change that removes that cause
+      (`core.simplicity.sk`, Simplicity Ladder), and its precedent: search the codebase
+      for how the same kind of case is already handled and cite it, or say none was
+      found. Check the fix against the cases the surrounding code handles on purpose; a
+      general rule that breaks one of them is not the right fix.
+   c. **Part-by-part verdict.** Split the diff into parts (per commit, else per file or
+      group of hunks). Each part against (b): `keep` / `change` / `drop`, with the
+      reason: needed, wrong direction, or not asked for.
+   d. **Someone else's pull request** — also check that its base branch is the one new
+      work should target, and whether a maintainer can push to its branch (the host's
+      pull request data, e.g. `gh pr view --json baseRefName,maintainerCanModify`). No
+      tool for it → report "not checked".
+4. **Select the lenses.** A lens whose skill is not installed is skipped.
 
    | Lens | Runs when | Procedure |
    |---|---|---|
@@ -125,18 +152,27 @@ accessibility", "audit the docs") is that lens's own command, not this one.
 
    The credibility lens is not the full audit: it does not read every file in scope and
    never takes `--fix`. `REVIEW_CREDIBILITY` stays the command for that.
-4. **Run each selected lens** by its own procedure, with its own output line, tags and
+5. **Run each selected lens** by its own procedure, with its own output line, tags and
    closing line. A lens's "stop" ends that lens only; go on to the next. Each keeps its scope rule: a lens does not report another lens's findings.
    The lenses are steps of this command, so they emit no banner of their own.
-5. **Report** one section per lens, in the table's order, findings as each lens emitted
+6. **Report** one section per lens, in the table's order, findings as each lens emitted
    them. Do not merge, rank or de-duplicate across lenses. Then one line per lens that did
    not run, with the reason (`UI: no UI code in the target`). State the Review Pass branch
    taken (`independent reviewer` / `self-review fallback`).
-6. Report only. Apply nothing; the user decides what to act on.
-7. Log in `memory/episodic/decisions.jsonl`: the target, the lenses run, the Review Pass
+   When step 3 ran, the report opens with it, per pull request, ahead of every lens
+   section: **Problem** (2-3 lines), **Right fix**, **What the change does against it**
+   (step 3c), **Decision** (merge as is / merge after the listed changes / do not merge,
+   with the changes it needs and the verification still owed). Someone else's pull
+   request → end with one question: fix on their branch (local commits first) or post
+   the findings.
+7. Report only. Apply nothing; the user decides what to act on. Step 6's closing question
+   is asked, not acted on.
+8. Log in `memory/episodic/decisions.jsonl`: the target, the lenses run, the Review Pass
    branch.
 
-**Cost:** two passes at minimum, four at most. For one concern, use that lens's command.
+**Cost:** two passes at minimum, four at most, plus one read pass of the base code by the
+orchestrator for each pull request or bug fix (step 3). For one concern, use that lens's
+command.
 
 ---
 
@@ -157,7 +193,11 @@ caller emits one plain line naming the branch taken (`independent reviewer` /
 `## Steps`, a story's title + `### Acceptance Criteria` + `### Steps`, the original task
 description, or under `REVIEW` the spec its step 2 found. **Never** the
 implementer's reasoning or self-assessment (feeding the reviewer the implementer's
-justification biases it toward agreement instead of independent judgment). Scope the diff
+justification biases it toward agreement instead of independent judgment). Under `REVIEW`
+step 3 the same rule covers the author's account of the cause: pass the stated intent
+labelled as the author's claim, without the author's explanation of the cause and without
+the orchestrator's own step 3 result, and ask the reviewer to find the cause in the base
+code itself, with `file:line`. Scope the diff
 to this task's files: uncommitted changes that were there before the task are not under
 review, and are not committed, stashed or reverted with it.
 
@@ -177,6 +217,10 @@ review, and are not committed, stashed or reverted with it.
 4. Surface findings to the user as-is, including any disagreement with the implementation
    — do **not** auto-resolve by picking a side, and do **not** treat the pass as a
    completion gate. The caller decides what to act on.
+   A root cause a reviewer subagent names is a claim, not a finding (R21): the caller
+   opens the cited code before reporting it, and reports it as confirmed or as the
+   reviewer's unconfirmed hypothesis. Where the caller's own reading differs, report
+   both and what the code shows.
 5. Log which branch ran in `decisions.jsonl` (folded into the caller's own logging when it
    already logs a completion entry).
 
@@ -214,3 +258,7 @@ review, and are not committed, stashed or reverted with it.
    layers, hand-rolled stdlib); ownership fit flags *wrong shape* in either direction —
    under-design, wrong module, wrong layer, an abstraction that fights the codebase's
    grain. A diff can be lean and still be in the wrong place.
+6. **Reviewing a fix against its author's account of the problem** — the diff can match
+   the description and still be the wrong change. Trace the problem in the base code and
+   state the right fix first (`REVIEW` step 3); a cause a subagent names gets the same
+   check before it is reported.

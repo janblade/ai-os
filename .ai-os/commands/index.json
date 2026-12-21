@@ -749,7 +749,7 @@
     {
       "name": "REVIEW",
       "skill": "core.dev-loop.sk",
-      "description": "Review a change through every lens that applies, in one command: the Review Pass checklist (correctness, conventions, security, tests, ownership fit) and SIMPLIFY_REVIEW always; UX_REVIEW when the target contains UI code; REVIEW_CREDIBILITY's check table, on the affected documents only, when the target contains documentation or changes something documentation states. One report section per lens, findings not merged, skipped lenses named with the reason. Callable on any diff, file or path. Reports findings, applies nothing. A request that names one lens (over-engineering, security, accessibility, doc accuracy) routes to that lens's own command, not here (EP-111)",
+      "description": "Review a change through every lens that applies, in one command: the Review Pass checklist (correctness, conventions, security, tests, ownership fit) and SIMPLIFY_REVIEW always; UX_REVIEW when the target contains UI code; REVIEW_CREDIBILITY's check table, on the affected documents only, when the target contains documentation or changes something documentation states. One report section per lens, findings not merged, skipped lenses named with the reason. For a pull request or bug fix, first traces the problem in the base code, states the right fix and gives a keep/change/drop verdict per part of the diff, reported before the lenses (EP-120). Callable on any diff, file or path. Reports findings, applies nothing. A request that names one lens (over-engineering, security, accessibility, doc accuracy) routes to that lens's own command, not here (EP-111)",
       "parameters": {
         "target": {
           "type": "string"

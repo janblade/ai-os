@@ -14,6 +14,18 @@ content shipped under a version number that already exists, which by precedent d
 would corrupt a little more on each pass. From v2.10.0 every publish gets its own version, so
 no new `(cont'd)` sections are added (EP-104).
 
+## v2.15.0 — `REVIEW` traces the problem first
+
+Migration action: ensure `manifest.json.ai_os_version` is `2.15.0`.
+
+- **`REVIEW` step 3, "problem and right fix"** (EP-120) in `core.dev-loop.sk`: for a pull
+  request or bug fix, the reviewer traces the problem in the base code, states the right
+  fix, and gives a keep / change / drop verdict per part of the diff, reported before the
+  lenses. A pull request's description is the stated intent, not the spec for the cause;
+  a cause a reviewer subagent names is re-read by the caller before it is reported. Costs
+  one more read pass per pull request or bug fix. Migration action: covered by the Step 3
+  overwrite of the skill files and `commands/index.json`.
+
 ## v2.14.0 — learn from use (session signals, LEARN_REFLECT, lessons)
 
 Migration action: ensure `manifest.json.ai_os_version` is `2.14.0`.
