@@ -14,6 +14,16 @@ content shipped under a version number that already exists, which by precedent d
 would corrupt a little more on each pass. From v2.10.0 every publish gets its own version, so
 no new `(cont'd)` sections are added (EP-104).
 
+## v2.15.1 — README corrections
+
+Migration action: ensure `manifest.json.ai_os_version` is `2.15.1`.
+
+- **README and diagram wording only.** The Complex Planning step now names the `architect`
+  alias (it said `plan`, which runs `PLAN_WRITE`); the TokenEconomizer licence and figures,
+  the token-figure version stamps, the boot file count, the alias rows and the directory
+  trees are corrected. Nothing under `.ai-os/` changes except the version strings.
+  Migration action: none beyond the version.
+
 ## v2.15.0 — `REVIEW` traces the problem first
 
 Migration action: ensure `manifest.json.ai_os_version` is `2.15.0`.

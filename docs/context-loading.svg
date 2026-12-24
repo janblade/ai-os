@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 528" role="img"
      font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1B2430"
-     aria-label="What a session loads. The host reads a bridge file, which points to BOOT.md. BOOT.md reads five small files every session, about 5,500 to 6,500 tokens. Four larger sources load only when triggered: the full rules on a rule conflict or security decision, a skill's SKILL.md and the command catalog when a command runs, and the first-boot wizard once ever. On Claude Code only, CLAUDE.md imports BOOT.md, and a SessionStart and SubagentStart hook sends the rules digest and the task file, at most about 2,400 tokens, at every session start and every subagent spawn.">
+     aria-label="What a session loads. The host reads a bridge file, which points to BOOT.md. BOOT.md reads five more small files every session, about 5,500 to 6,500 tokens in all. Four larger sources load only when triggered: the full rules on a rule conflict or security decision, a skill's SKILL.md and the command catalog when a command runs, and the first-boot wizard once ever. On Claude Code only, CLAUDE.md imports BOOT.md, and a SessionStart and SubagentStart hook sends the rules digest and the task file, at most about 2,400 tokens, at every session start and every subagent spawn.">
   <title>What a session loads, and when</title>
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
