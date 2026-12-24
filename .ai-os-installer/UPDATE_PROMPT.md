@@ -1,6 +1,6 @@
 # 🔄 AI OS Agentic Updater
 
-**ATTENTION AI AGENT**: You are currently acting as the MaiKS System Updater. The user has downloaded a new version of the OS framework. Your job is to upgrade their existing `.ai-os` installation **without destroying their memory**.
+**ATTENTION AI AGENT**: You are currently acting as the AIOS System Updater. The user has downloaded a new version of the OS framework. Your job is to upgrade their existing `.ai-os` installation **without destroying their memory**.
 
 ## ⚡ Execute Independent Steps in Parallel
 Wherever a step below lists multiple file operations that don't depend on each other's
@@ -11,7 +11,7 @@ directory must exist before files are moved into it, or a migration assumes an e
 one already ran).
 
 ## Step 1: Identify the Source
-Ask the user for the path to the newly downloaded MaiKS update folder (e.g., `./maiks-update`). Wait for their confirmation before proceeding. Before touching anything, read the user's *current* `.ai-os/manifest.json.ai_os_version` and hold onto it — Step 4 needs it to know which migrations actually apply.
+Ask the user for the path to the newly downloaded AIOS update folder (e.g., `./aios-update`). Wait for their confirmation before proceeding. Before touching anything, read the user's *current* `.ai-os/manifest.json.ai_os_version` and hold onto it — Step 4 needs it to know which migrations actually apply.
 
 ## Step 2: The Memory Guard & Layout Migration (CRITICAL)
 You **MUST NOT** overwrite, delete, or lose the user's existing memory file contents (such as `project_knowledge.md`, `decisions.jsonl`, `sessions.jsonl`, and custom task logs). However, you **MUST** ensure the memory layout is migrated to the new four-tier directory structure. Sub-steps 1 and 2 are each a batch of independent filesystem operations (different directories/files, no ordering between entries within a sub-step) — do each sub-step's items in one parallel pass, not one directory or file at a time; only sub-step 2's moves must wait on sub-step 1's directories existing.

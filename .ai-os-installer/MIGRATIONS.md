@@ -14,6 +14,16 @@ content shipped under a version number that already exists, which by precedent d
 would corrupt a little more on each pass. From v2.10.0 every publish gets its own version, so
 no new `(cont'd)` sections are added (EP-104).
 
+## v2.15.3 — README landing page, shown as AIOS
+
+Migration action: ensure `manifest.json.ai_os_version` is `2.15.3`.
+
+- **Documentation only.** The README is now a short landing page and its reference
+  sections moved to `docs/` (features, token economics, memory and learning, install and
+  upgrade, commands). The framework is shown to users as AIOS, said "ayos"; the installer
+  and updater prompts use that name where they address the user. Nothing under `.ai-os/`
+  changes behaviour. Migration action: none beyond the version.
+
 ## v2.15.2 — MIT licence
 
 Migration action: ensure `manifest.json.ai_os_version` is `2.15.2`.

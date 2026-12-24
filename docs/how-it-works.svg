@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img"
+     font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1B2430"
+     aria-label="How AIOS works. Your AI coding agent reads a short bridge file such as AGENTS.md or CLAUDE.md, which points to BOOT.md, a small core of rules and pointers. From there the agent uses three things kept in your repository's .ai-os folder: rules, including a security checklist it runs before writing code; memory, holding decisions, project knowledge and per-branch task notes; and skills for planning, review, testing and more, loaded only when a command needs them. Everything is plain Markdown and JSON, committed with your code.">
+  <title>How AIOS works</title>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#5B6675"/>
+    </marker>
+    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2452A6"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="758" height="298" rx="16" fill="#FFFFFF" stroke="#C9D2DC"/>
+
+  <!-- Agent -->
+  <rect x="20" y="105" width="126" height="64" rx="9" fill="#F7F9FC" stroke="#C9D2DC"/>
+  <text x="83" y="131" text-anchor="middle" font-weight="600">Your AI agent</text>
+  <text x="83" y="151" text-anchor="middle" font-size="11" fill="#5B6675">Claude Code, Cursor, …</text>
+
+  <path d="M146,137 L196,137" stroke="#5B6675" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
+  <text x="170" y="129" text-anchor="middle" font-size="11" fill="#5B6675">reads</text>
+
+  <!-- Bridge file -->
+  <rect x="200" y="105" width="150" height="64" rx="9" fill="#F7F9FC" stroke="#C9D2DC"/>
+  <text x="275" y="131" text-anchor="middle" font-weight="600">Bridge file</text>
+  <text x="275" y="151" text-anchor="middle" font-size="11" fill="#5B6675" font-family="ui-monospace, Consolas, monospace">AGENTS.md, CLAUDE.md</text>
+
+  <path d="M350,137 L412,137" stroke="#5B6675" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
+  <text x="380" y="129" text-anchor="middle" font-size="11" fill="#5B6675">points to</text>
+
+  <!-- BOOT.md -->
+  <rect x="416" y="105" width="118" height="64" rx="9" fill="#FFFFFF" stroke="#1B2430" stroke-width="1.4"/>
+  <text x="475" y="131" text-anchor="middle" font-weight="700" font-family="ui-monospace, Consolas, monospace">BOOT.md</text>
+  <text x="475" y="151" text-anchor="middle" font-size="11" fill="#5B6675">small core + pointers</text>
+
+  <!-- Arrows to the three stores -->
+  <path d="M534,125 C552,125 552,57 566,57" stroke="#2452A6" stroke-width="1.8" fill="none" marker-end="url(#arrBlue)"/>
+  <path d="M534,137 L566,137" stroke="#2452A6" stroke-width="1.8" fill="none" marker-end="url(#arrBlue)"/>
+  <path d="M534,149 C552,149 552,217 566,217" stroke="#2452A6" stroke-width="1.8" fill="none" marker-end="url(#arrBlue)"/>
+
+  <!-- Rules -->
+  <rect x="570" y="26" width="170" height="62" rx="9" fill="#DDE7F7" stroke="#2452A6" stroke-width="1.4"/>
+  <text x="584" y="50" font-weight="700">Rules</text>
+  <text x="584" y="70" font-size="11" fill="#1B2430">a security checklist</text>
+
+  <!-- Memory -->
+  <rect x="570" y="106" width="170" height="62" rx="9" fill="#DDE7F7" stroke="#2452A6" stroke-width="1.4"/>
+  <text x="584" y="130" font-weight="700">Memory</text>
+  <text x="584" y="150" font-size="11" fill="#1B2430">decisions, knowledge, notes</text>
+
+  <!-- Skills -->
+  <rect x="570" y="186" width="170" height="62" rx="9" fill="#DDE7F7" stroke="#2452A6" stroke-width="1.4"/>
+  <text x="584" y="210" font-weight="700">Skills</text>
+  <text x="584" y="230" font-size="11" fill="#1B2430">plan, review, test: on demand</text>
+
+  <text x="380" y="278" text-anchor="middle" font-size="11" fill="#5B6675">Plain Markdown and JSON in your repository's <tspan font-family="ui-monospace, Consolas, monospace">.ai-os/</tspan> folder, committed with your code.</text>
+</svg>

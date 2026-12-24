@@ -14,7 +14,7 @@ directory must exist before something is written into it).
 Before proceeding, check if the host AI environment's bridge file (e.g., `.cursor/rules/ai-os.md`, `.windsurfrules`, `.agents/AGENTS.md`) is already configured with AI OS boot instructions. If it is already configured, **STOP IMMEDIATELY**. Inform the user: *"The AI OS Framework is already installed here. Please use the UPDATE_PROMPT.md instead to prevent memory loss and duplicate rules."* Do not execute any further steps. (Fallback case: if `.ai-os/` already exists in the project but the bridge files do not — e.g. someone copied it in manually before this ran — record that `.ai-os/` pre-existed, skip Step 1's copy, and proceed from Step 2. Also skip Step 4 entirely: missing bridge files do not authorize resetting existing memory, rules, or manifest settings. Use UPDATE_PROMPT.md for framework upgrades.)
 
 ## Step 1: Locate & Copy the Framework Kernel
-You are being run from wherever the user downloaded/cloned MaiKS — this file lives
+You are being run from wherever the user downloaded/cloned AIOS — this file lives
 inside that package's `.ai-os-installer/` folder, a sibling of its `.ai-os/` folder. That
 download location does NOT need to already be inside the project; the user should not have
 copied anything in manually before starting this conversation. You do the copying now.
@@ -115,7 +115,7 @@ Read the template. Then, **append** its exact text to the bottom of the user's e
 ## Step 4: Purge Framework Meta-Memory & Reset Manifest
 **Only for a fresh Step 1 copy into a project with no prior `.ai-os/`. If it pre-existed, skip this whole step regardless of bridge or manifest state.**
 
-Since Step 1 copied `.ai-os/` directly from the MaiKS package, it still contains memory logs and genome details from the framework's own development. This will pollute the user's new project.
+Since Step 1 copied `.ai-os/` directly from the AIOS package, it still contains memory logs and genome details from the framework's own development. This will pollute the user's new project.
 Using your file editing tools, reset the following files to prevent context pollution. Items
 1–7 each target an independent file — batch them as parallel tool calls. Two exceptions share
 files, so do each pair in one pass per shared file rather than editing the same file twice:
