@@ -320,8 +320,9 @@ via `INSTALL_PROMPT.md` Step 4's existing rules, reused rather than duplicated.
 2. **Fresh clone.** Clone the public `ai-os` repo into a scratch temp directory. Always
    start from a fresh clone — no persistent local copy to keep in sync or accidentally
    hand-edit between runs.
-3. **Copy.** Copy this repo's current `.ai-os/`, `.ai-os-installer/`, `README.md`, and
-   `docs/` into the scratch clone, overwriting whatever was there before.
+3. **Copy.** Copy this repo's current `.ai-os/`, `.ai-os-installer/`, `README.md`,
+   `LICENSE`, `THIRD_PARTY_NOTICES.md`, and `docs/` into the scratch clone, overwriting
+   whatever was there before.
 4. **Strip.** Apply `INSTALL_PROMPT.md` Step 4 items 1–14 verbatim to the copied
    `.ai-os/` — the exact rules a fresh install already applies (dev-history reset,
    project-only command/playbook/workflow purge). Don't restate those rules here; read

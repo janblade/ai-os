@@ -30,9 +30,9 @@ MaiKS is a microkernel-inspired governance layer that runs inside your project w
 
 **"Won't reading the entire framework on every boot cost a fortune in tokens?"**
 
-It would — so the OS doesn't do that. `BOOT.md` is a small hot core (~4,500 tokens at v2.15.1) that carries a condensed rules digest and *pointers* to the full rules, skill procedures, and command catalog, rather than inlining them. Boot reads six small files — `BOOT.md` and five others: `manifest.json`, `project_genome.json`, your active archetype file (on a fresh install, where the archetype is still `auto`, the archetype index first), a single-entry session-continuity summary, and the currently-open task memory file (`memory/tasks/*.md` — `BOOT.md` §2 step 4 requires one every session, including on `main`) — and stops there. The full text of `rules/*.md`, `registry/*/SKILL.md`, and `commands/index.json` (tens of KB combined) loads only when a specific situation actually calls for it: a rule conflict, a security-sensitive change, or a command being invoked.
+It would — so the OS doesn't do that. `BOOT.md` is a small hot core (~4,500 tokens at v2.15.2) that carries a condensed rules digest and *pointers* to the full rules, skill procedures, and command catalog, rather than inlining them. Boot reads six small files — `BOOT.md` and five others: `manifest.json`, `project_genome.json`, your active archetype file (on a fresh install, where the archetype is still `auto`, the archetype index first), a single-entry session-continuity summary, and the currently-open task memory file (`memory/tasks/*.md` — `BOOT.md` §2 step 4 requires one every session, including on `main`) — and stops there. The full text of `rules/*.md`, `registry/*/SKILL.md`, and `commands/index.json` (tens of KB combined) loads only when a specific situation actually calls for it: a rule conflict, a security-sensitive change, or a command being invoked.
 
-Net effect: boot costs roughly **5,500–6,500 tokens** at v2.15.1 (characters ÷ 4; the task file's size is the one variable component), and that figure does not grow with the skills and full rule text, since those live in files that are opt-in by trigger, not opt-out by size. It does grow when `BOOT.md` itself grows, so the number is measured rather than remembered: `python .ai-os/scripts/context_footprint.py` prints the current figures for your project, and the framework's own development tests hold a ceiling on the always-loaded governance text. Provider-side prompt caching, which most hosted models offer, still helps on top of this for the parts that are read repeatedly, but it's a bonus, not the mechanism the design relies on.
+Net effect: boot costs roughly **5,500–6,500 tokens** at v2.15.2 (characters ÷ 4; the task file's size is the one variable component), and that figure does not grow with the skills and full rule text, since those live in files that are opt-in by trigger, not opt-out by size. It does grow when `BOOT.md` itself grows, so the number is measured rather than remembered: `python .ai-os/scripts/context_footprint.py` prints the current figures for your project, and the framework's own development tests hold a ceiling on the always-loaded governance text. Provider-side prompt caching, which most hosted models offer, still helps on top of this for the parts that are read repeatedly, but it's a bonus, not the mechanism the design relies on.
 
 **Claude Code loads it differently.** There, `CLAUDE.md` imports `BOOT.md`, so the host itself loads it whole at session start and again after compaction. A `SessionStart`/`SubagentStart` hook adds the rules digest and the task file, at most about 2,400 tokens. Both are paid again for **every dispatched subagent**, because subagents inherit none of the parent's context; Explore and Plan agents skip `CLAUDE.md` and get only the hook's part. The full `rules/ultimate_rules.md` loads on demand, as on every other host. (Up to v2.10.0 the hook tried to inject all of it, about 35,000 characters, and Claude Code cuts hook context at 10,000, so most of it never arrived.) To spend less, narrow the `SubagentStart` matcher in `.claude/settings.json`.
 
@@ -236,4 +236,10 @@ MaiKS commands can be invoked with **natural language** — you don't need exact
 
 ---
 
-*MaiKS v2.15.1*
+## License
+
+MIT — see [LICENSE](LICENSE). Material adapted from other projects is credited in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
+*MaiKS v2.15.2*

@@ -14,6 +14,15 @@ content shipped under a version number that already exists, which by precedent d
 would corrupt a little more on each pass. From v2.10.0 every publish gets its own version, so
 no new `(cont'd)` sections are added (EP-104).
 
+## v2.15.2 — MIT licence
+
+Migration action: ensure `manifest.json.ai_os_version` is `2.15.2`.
+
+- **The framework is now MIT-licensed.** `LICENSE` and `THIRD_PARTY_NOTICES.md` are added at
+  the package root, with a License section in the README. Neither file is copied into a
+  project's `.ai-os/`. Nothing under `.ai-os/` changes behaviour. Migration action: none
+  beyond the version.
+
 ## v2.15.1 — README corrections
 
 Migration action: ensure `manifest.json.ai_os_version` is `2.15.1`.
