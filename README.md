@@ -4,8 +4,11 @@
 
 AIOS gives AI coding agents a set of rules, a security checklist they run before writing code, and a memory that lasts between sessions. The rules and memory are plain Markdown and JSON files inside your own repository, with a few small helper scripts. It installs on Claude Code, Codex, GitHub Copilot, Cursor, Windsurf and Antigravity/Gemini; so far only Claude Code has been tested in the real host ([details](#what-it-does-not-do)).
 
-<!-- The video is attached to the v2.16.1 release. Don't change this link on a version bump. -->
-[![Watch the two-minute showcase video](docs/showcase.jpg)](https://github.com/janblade/ai-os/releases/download/v2.16.1/aios-showcase.mp4)
+<!-- GitHub turns the bare link below into a video player: keep it alone on its line.
+     The full-quality file is attached to the v2.16.1 release: don't change that link on a version bump. -->
+https://github.com/user-attachments/assets/c77f5053-37d6-4976-a1bc-c13916889a46
+
+[Download the video in full quality](https://github.com/janblade/ai-os/releases/download/v2.16.1/aios-showcase.mp4) (34 MB)
 
 **[Install in three steps](#install)** · [What you get](#what-you-get) · [What it does not do](#what-it-does-not-do) · [Documentation](#documentation)
 
@@ -97,4 +100,4 @@ MIT — see [LICENSE](LICENSE). Material adapted from other projects is credited
 
 ---
 
-*AIOS v2.16.1*
+*AIOS v2.16.2*
