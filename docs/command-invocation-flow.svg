@@ -1,140 +1,138 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 900" role="img"
-     font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1B2430"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 948" role="img"
+     font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#DCEBF5"
      aria-label="Command invocation flow. A command arrives typed as OS_COMMAND, through an alias, or as a plain-English request matched to the closest command; all three resolve against commands/index.json. A built-in runs its procedure from BOOT.md; any other command loads its registry SKILL.md. Both print the one-line AI-OS banner, then run the procedure, optionally dispatching a reviewer subagent or a chained command. The result is verified: on pass a significant decision is logged and memory is written through its gate; on fail the result is reported as not verified, and an evolution is rolled back. Both end in a report to the user.">
-  <title>Command invocation flow</title>
-  <defs>
-    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#5B6675"/>
-    </marker>
-    <marker id="arrowKernel" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#2452A6"/>
-    </marker>
-    <marker id="arrowUser" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#B4632B"/>
-    </marker>
-    <marker id="arrowPass" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#3F7D53"/>
-    </marker>
-    <marker id="arrowFail" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#9C3B2E"/>
-    </marker>
-  </defs>
-
-  <rect x="1" y="1" width="758" height="898" rx="16" fill="#FFFFFF" stroke="#C9D2DC"/>
-
-  <!-- Entry points -->
-  <g fill="#F7F9FC" stroke="#C9D2DC">
-    <rect x="10" y="16" width="228" height="56" rx="9"/>
-    <rect x="266" y="16" width="228" height="56" rx="9"/>
-    <rect x="522" y="16" width="228" height="56" rx="9"/>
-  </g>
-  <g text-anchor="middle" font-size="12.5" font-weight="600" font-family="ui-monospace, Consolas, monospace">
-    <text x="124" y="40">&gt; OS_COMMAND NAME</text>
-    <text x="380" y="40">aliases.json lookup</text>
-    <text x="636" y="40">natural-language match</text>
-  </g>
-  <g text-anchor="middle" font-size="11" fill="#5B6675">
-    <text x="124" y="58">typed invocation</text>
-    <text x="380" y="58">e.g. "test" → TEST_RUN</text>
-    <text x="636" y="58">closest command, matched silently</text>
-  </g>
-
-  <g stroke="#C9D2DC" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
-    <path d="M124,72 L124,90 Q124,100 145,100 L360,100 Q380,100 380,106"/>
-    <path d="M380,72 L380,106"/>
-    <path d="M636,72 L636,90 Q636,100 615,100 L400,100 Q380,100 380,106"/>
-  </g>
-
-  <!-- Resolve -->
-  <rect x="260" y="108" width="240" height="50" rx="9" fill="#FFFFFF" stroke="#2452A6" stroke-width="1.6"/>
-  <text x="380" y="129" text-anchor="middle" font-size="12.5" font-weight="600">Resolve in</text>
-  <text x="380" y="145" text-anchor="middle" font-size="12.5" font-weight="600" font-family="ui-monospace, Consolas, monospace">commands/index.json</text>
-
-  <path d="M380,158 L380,186" stroke="#C9D2DC" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
-
-  <polygon points="380,190 460,226 380,262 300,226" fill="#FFFFFF" stroke="#5B6675" stroke-width="1.4"/>
-  <text x="380" y="222" text-anchor="middle" font-weight="600">built-in</text>
-  <text x="380" y="236" text-anchor="middle" font-weight="600">command?</text>
-
-  <path d="M300,226 L110,226 L110,298" stroke="#2452A6" stroke-width="1.8" fill="none" marker-end="url(#arrowKernel)"/>
-  <text x="205" y="218" text-anchor="middle" font-size="11" fill="#2452A6">yes</text>
-  <path d="M460,226 L650,226 L650,298" stroke="#B4632B" stroke-width="1.8" fill="none" marker-end="url(#arrowUser)"/>
-  <text x="555" y="218" text-anchor="middle" font-size="11" fill="#B4632B">no</text>
-
-  <!-- Built-in / skill -->
-  <rect x="40" y="300" width="300" height="64" rx="10" fill="#DDE7F7" stroke="#2452A6" stroke-width="1.6"/>
-  <text x="190" y="324" text-anchor="middle" font-size="12.5" font-weight="600">Run the built-in procedure</text>
-  <text x="190" y="342" text-anchor="middle" font-size="11" fill="#5B6675">defined in BOOT.md §4;</text>
-  <text x="190" y="356" text-anchor="middle" font-size="11" fill="#5B6675">core.memory.sk backs two of them</text>
-
-  <rect x="420" y="300" width="300" height="64" rx="10" fill="#F5E6D6" stroke="#B4632B" stroke-width="1.6"/>
-  <text x="570" y="324" text-anchor="middle" font-size="12.5" font-weight="600" font-family="ui-monospace, Consolas, monospace">Load registry/{skill}/SKILL.md</text>
-  <text x="570" y="342" text-anchor="middle" font-size="11" fill="#5B6675">the skill named by the matched</text>
-  <text x="570" y="356" text-anchor="middle" font-size="11" fill="#5B6675">skill_commands entry</text>
-
-  <g stroke="#C9D2DC" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
-    <path d="M190,364 L190,384 Q190,394 210,394 L360,394 Q380,394 380,402"/>
-    <path d="M570,364 L570,384 Q570,394 550,394 L400,394 Q380,394 380,402"/>
-  </g>
-
-  <!-- Banner -->
-  <rect x="210" y="404" width="340" height="54" rx="9" fill="#FFFFFF" stroke="#1B2430" stroke-width="1.4"/>
-  <text x="380" y="426" text-anchor="middle" font-size="12.5" font-weight="700" font-family="ui-monospace, Consolas, monospace">▸ AI-OS · {skill | built-in} · {COMMAND}</text>
-  <text x="380" y="443" text-anchor="middle" font-size="11" fill="#5B6675">one-line banner before the procedure runs</text>
-
-  <path d="M380,458 L380,486" stroke="#C9D2DC" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
-
-  <!-- Execute -->
-  <rect x="210" y="488" width="340" height="60" rx="9" fill="#FFFFFF" stroke="#C9D2DC" stroke-width="1.6"/>
-  <text x="380" y="512" text-anchor="middle" font-size="12.5" font-weight="600">Run the command procedure</text>
-  <text x="380" y="530" text-anchor="middle" font-size="11" fill="#5B6675">the skill's numbered steps, or</text>
-  <text x="380" y="543" text-anchor="middle" font-size="11" fill="#5B6675">the built-in's defined behavior</text>
-
-  <path d="M550,518 L601,518" stroke="#5B6675" stroke-width="1.4" fill="none" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
-  <text x="576" y="510" text-anchor="middle" font-size="10.5" fill="#5B6675">may call</text>
-  <rect x="605" y="480" width="145" height="76" rx="9" fill="#F7F9FC" stroke="#5B6675" stroke-width="1.2" stroke-dasharray="4 3"/>
-  <g text-anchor="middle" font-size="11" fill="#5B6675">
-    <text x="677" y="500" font-weight="600">optional</text>
-    <text x="677" y="518">reviewer subagent</text>
-    <text x="677" y="534">chained command</text>
-    <text x="677" y="548" font-family="ui-monospace, Consolas, monospace">&amp;&amp;  /  ||</text>
-  </g>
-
-  <path d="M380,548 L380,576" stroke="#C9D2DC" stroke-width="1.6" fill="none" marker-end="url(#arrow)"/>
-
-  <!-- Verify -->
-  <polygon points="380,580 470,618 380,656 290,618" fill="#FFFFFF" stroke="#5B6675" stroke-width="1.4"/>
-  <text x="380" y="614" text-anchor="middle" font-size="12.5" font-weight="600">Verify</text>
-  <text x="380" y="630" text-anchor="middle" font-size="11" fill="#5B6675">run what can be run</text>
-
-  <path d="M290,618 L180,618 L180,698" stroke="#9C3B2E" stroke-width="1.8" fill="none" marker-end="url(#arrowFail)"/>
-  <text x="235" y="610" text-anchor="middle" font-size="11" fill="#9C3B2E">fail</text>
-
-  <rect x="40" y="700" width="280" height="60" rx="10" fill="#F4E1DD" stroke="#9C3B2E" stroke-width="1.6"/>
-  <text x="180" y="724" text-anchor="middle" font-size="12.5" font-weight="600">Report as not verified</text>
-  <text x="180" y="742" text-anchor="middle" font-size="11" fill="#5B6675">an evolution also rolls back</text>
-
-  <g stroke="#3F7D53" stroke-width="1.8" fill="none" marker-end="url(#arrowPass)">
-    <path d="M470,618 L690,618 L690,698"/>
-    <path d="M535,618 L535,698"/>
-  </g>
-  <text x="502" y="610" text-anchor="middle" font-size="11" fill="#3F7D53">pass</text>
-
-  <rect x="450" y="700" width="170" height="60" rx="10" fill="#DFEEE3" stroke="#3F7D53" stroke-width="1.6"/>
-  <text x="535" y="726" text-anchor="middle" font-size="12.5" font-weight="600">Log the decision</text>
-  <text x="535" y="743" text-anchor="middle" font-size="11" fill="#5B6675">if significant (R13)</text>
-
-  <rect x="630" y="700" width="120" height="60" rx="10" fill="#DFEEE3" stroke="#3F7D53" stroke-width="1.6"/>
-  <text x="690" y="726" text-anchor="middle" font-size="12.5" font-weight="600">Write memory</text>
-  <text x="690" y="743" text-anchor="middle" font-size="11" fill="#5B6675">through its gate</text>
-
-  <g stroke="#C9D2DC" stroke-width="1.6" fill="none">
-    <path d="M180,760 L180,790 Q180,800 200,800 L360,800 Q380,800 380,818" marker-end="url(#arrow)"/>
-    <path d="M535,760 L535,790 Q535,800 515,800 L400,800 Q380,800 380,818" marker-end="url(#arrow)"/>
-    <path d="M690,760 L690,796 Q690,806 665,806 L400,806 Q380,806 380,818"/>
-  </g>
-
-  <rect x="210" y="820" width="340" height="54" rx="9" fill="#F7F9FC" stroke="#C9D2DC" stroke-width="1.6"/>
-  <text x="380" y="843" text-anchor="middle" font-size="12.5" font-weight="600">Report the result to the user</text>
-  <text x="380" y="860" text-anchor="middle" font-size="11" fill="#5B6675">as it is, without narrating alternatives</text>
+<title>Command invocation flow</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05080C"/><stop offset="0.6" stop-color="#0B131C"/><stop offset="1" stop-color="#0F1B27"/></linearGradient>
+<linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2634"/><stop offset="1" stop-color="#0F1822"/></linearGradient>
+<radialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#6FE3FF" stop-opacity="0.30"/><stop offset="0.5" stop-color="#3BA7D6" stop-opacity="0.08"/><stop offset="1" stop-color="#3BA7D6" stop-opacity="0"/></radialGradient>
+<radialGradient id="hexFade" gradientUnits="userSpaceOnUse" cx="380" cy="274" r="540.0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/></radialGradient>
+<pattern id="hex" width="24.25" height="42" patternUnits="userSpaceOnUse"><path d="M12.125,0 L24.25,7 M24.25,21 L12.125,28 L0,21 M0,7 L12.125,0 M12.125,28 V42 M0,7 V21" fill="none" stroke="#6FE3FF" stroke-opacity="0.14" stroke-width="1"/></pattern>
+<mask id="hexMask"><rect width="760" height="948" fill="url(#hexFade)"/></mask>
+<clipPath id="frame"><path d="M20,0 H760 V928 L740,948 H0 V20 Z"/></clipPath>
+<marker id="a-cy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6FE3FF"/></marker>
+<marker id="a-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FFB454"/></marker>
+<marker id="a-gr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5CE6A1"/></marker>
+<marker id="a-rd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FF6B6B"/></marker>
+<marker id="a-mu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8FA7BA"/></marker>
+<style>
+.flow { stroke-dasharray: 3 7; animation: flow 0.9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -20; } }
+@media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+</style>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="760" height="948" fill="url(#bg)"/>
+<rect width="760" height="948" fill="url(#hex)" mask="url(#hexMask)"/>
+<circle cx="380" cy="274" r="300" fill="url(#halo)"/>
+</g>
+<path d="M20,0.75 H759.25 V927.7 L739.7,947.25 H0.75 V20.3 Z" fill="none" stroke="#6FE3FF" stroke-opacity="0.35" stroke-width="1.5"/>
+<path d="M0.75,60 V20.3 L20.3,0.75 H90" fill="none" stroke="#6FE3FF" stroke-width="2.5"/>
+<path d="M759.25,888 V927.7 L739.7,947.25 H670" fill="none" stroke="#6FE3FF" stroke-width="2.5"/>
+<path d="M30,24 L36,27.5 V34.5 L30,38 L24,34.5 V27.5 Z" fill="#6FE3FF"/>
+<text x="46" y="35" font-size="11" font-weight="600" letter-spacing="3" fill="#7C93A8" font-family="ui-monospace, Consolas, monospace">COMMAND INVOCATION FLOW</text>
+<text x="734" y="38" text-anchor="end" font-size="20" font-weight="800" letter-spacing="4" fill="#E6FBFF">AIOS</text>
+<path d="M664,46 H734" stroke="#6FE3FF" stroke-width="2"/>
+<g transform="translate(0,48)">
+<path d="M18,16 H238 V64 L230,72 H10 V24 Z" fill="url(#plate)" stroke="#3E586E" stroke-width="1.2"/>
+<path d="M10,34 V24 L18,16 H30" fill="none" stroke="#6FE3FF" stroke-width="2"/>
+<path d="M274,16 H494 V64 L486,72 H266 V24 Z" fill="url(#plate)" stroke="#3E586E" stroke-width="1.2"/>
+<path d="M266,34 V24 L274,16 H286" fill="none" stroke="#6FE3FF" stroke-width="2"/>
+<path d="M530,16 H750 V64 L742,72 H522 V24 Z" fill="url(#plate)" stroke="#3E586E" stroke-width="1.2"/>
+<path d="M522,34 V24 L530,16 H542" fill="none" stroke="#6FE3FF" stroke-width="2"/>
+<text x="124" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="#E6FBFF" font-family="ui-monospace, Consolas, monospace">&gt; OS_COMMAND NAME</text>
+<text x="380" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="#E6FBFF" font-family="ui-monospace, Consolas, monospace">aliases.json lookup</text>
+<text x="636" y="40" text-anchor="middle" font-size="12.5" font-weight="600" fill="#E6FBFF" font-family="ui-monospace, Consolas, monospace">natural-language match</text>
+<text x="124" y="58" text-anchor="middle" font-size="11" fill="#8FA7BA">typed invocation</text>
+<text x="380" y="58" text-anchor="middle" font-size="11" fill="#8FA7BA">e.g. "test" → TEST_RUN</text>
+<text x="636" y="58" text-anchor="middle" font-size="11" fill="#8FA7BA">closest command, matched silently</text>
+<path d="M124,72 L124,90 Q124,100 145,100 L360,100 Q380,100 380,106" fill="none" stroke="#6FE3FF" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-cy)"/>
+<path class="flow" d="M124,72 L124,90 Q124,100 145,100 L360,100 Q380,100 380,106" fill="none" stroke="#6FE3FF" stroke-width="1.8"/>
+<path d="M380,72 L380,106" fill="none" stroke="#6FE3FF" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-cy)"/>
+<path class="flow" d="M380,72 L380,106" fill="none" stroke="#6FE3FF" stroke-width="1.8"/>
+<path d="M636,72 L636,90 Q636,100 615,100 L400,100 Q380,100 380,106" fill="none" stroke="#6FE3FF" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-cy)"/>
+<path class="flow" d="M636,72 L636,90 Q636,100 615,100 L400,100 Q380,100 380,106" fill="none" stroke="#6FE3FF" stroke-width="1.8"/>
+<path d="M268,108 H500 V150 L492,158 H260 V116 Z" fill="#12293A" stroke="#6FE3FF" stroke-width="1.8"/>
+<path d="M260,126 V116 L268,108 H280" fill="none" stroke="#6FE3FF" stroke-width="2"/>
+<text x="380" y="129" text-anchor="middle" font-size="12.5" font-weight="600">Resolve in</text>
+<text x="380" y="145" text-anchor="middle" font-size="12.5" font-weight="600" fill="#6FE3FF" font-family="ui-monospace, Consolas, monospace">commands/index.json</text>
+<path d="M380,158 L380,186" fill="none" stroke="#6FE3FF" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-cy)"/>
+<path class="flow" d="M380,158 L380,186" fill="none" stroke="#6FE3FF" stroke-width="1.8"/>
+<polygon points="380,190 460,226 380,262 300,226" fill="url(#plate)" stroke="#6FE3FF" stroke-width="1.5"/>
+<text x="380" y="222" text-anchor="middle" font-weight="600">built-in</text>
+<text x="380" y="236" text-anchor="middle" font-weight="600">command?</text>
+<path d="M300,226 L110,226 L110,298" fill="none" stroke="#6FE3FF" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-cy)"/>
+<path class="flow" d="M300,226 L110,226 L110,298" fill="none" stroke="#6FE3FF" stroke-width="1.8"/>
+<text x="205" y="218" text-anchor="middle" font-size="11" fill="#6FE3FF">yes</text>
+<path d="M460,226 L650,226 L650,298" fill="none" stroke="#FFB454" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-am)"/>
+<path class="flow" d="M460,226 L650,226 L650,298" fill="none" stroke="#FFB454" stroke-width="1.8"/>
+<text x="555" y="218" text-anchor="middle" font-size="11" fill="#FFB454">no</text>
+<path d="M49,300 H340 V355 L331,364 H40 V309 Z" fill="#12293A" stroke="#6FE3FF" stroke-width="1.5"/>
+<path d="M40,319 V309 L49,300 H61" fill="none" stroke="#6FE3FF" stroke-width="2"/>
+<text x="190" y="324" text-anchor="middle" font-size="12.5" font-weight="600">Run the built-in procedure</text>
+<text x="190" y="342" text-anchor="middle" font-size="11" fill="#8FA7BA">defined in BOOT.md §4;</text>
+<text x="190" y="356" text-anchor="middle" font-size="11" fill="#8FA7BA">core.memory.sk backs two of them</text>
+<path d="M429,300 H720 V355 L711,364 H420 V309 Z" fill="#2A2118" stroke="#FFB454" stroke-width="1.5"/>
+<path d="M420,319 V309 L429,300 H441" fill="none" stroke="#FFB454" stroke-width="2"/>
+<text x="570" y="324" text-anchor="middle" font-size="12.5" font-weight="600" font-family="ui-monospace, Consolas, monospace">Load registry/{skill}/SKILL.md</text>
+<text x="570" y="342" text-anchor="middle" font-size="11" fill="#8FA7BA">the skill named by the matched</text>
+<text x="570" y="356" text-anchor="middle" font-size="11" fill="#8FA7BA">skill_commands entry</text>
+<path d="M190,364 L190,384 Q190,394 210,394 L360,394 Q380,394 380,402" fill="none" stroke="#6FE3FF" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-cy)"/>
+<path class="flow" d="M190,364 L190,384 Q190,394 210,394 L360,394 Q380,394 380,402" fill="none" stroke="#6FE3FF" stroke-width="1.8"/>
+<path d="M570,364 L570,384 Q570,394 550,394 L400,394 Q380,394 380,402" fill="none" stroke="#6FE3FF" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-cy)"/>
+<path class="flow" d="M570,364 L570,384 Q570,394 550,394 L400,394 Q380,394 380,402" fill="none" stroke="#6FE3FF" stroke-width="1.8"/>
+<path d="M218,404 H550 V450 L542,458 H210 V412 Z" fill="url(#plate)" stroke="#E6FBFF" stroke-width="1.6"/>
+<path d="M210,422 V412 L218,404 H230" fill="none" stroke="#6FE3FF" stroke-width="2"/>
+<text x="380" y="426" text-anchor="middle" font-size="12.5" font-weight="700" fill="#E6FBFF" font-family="ui-monospace, Consolas, monospace">▸ AI-OS · {skill | built-in} · {COMMAND}</text>
+<text x="380" y="443" text-anchor="middle" font-size="11" fill="#8FA7BA">one-line banner before the procedure runs</text>
+<path d="M380,458 L380,486" fill="none" stroke="#6FE3FF" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-cy)"/>
+<path class="flow" d="M380,458 L380,486" fill="none" stroke="#6FE3FF" stroke-width="1.8"/>
+<path d="M218,488 H550 V540 L542,548 H210 V496 Z" fill="url(#plate)" stroke="#3E586E" stroke-width="1.2"/>
+<path d="M210,506 V496 L218,488 H230" fill="none" stroke="#6FE3FF" stroke-width="2"/>
+<text x="380" y="512" text-anchor="middle" font-size="12.5" font-weight="600">Run the command procedure</text>
+<text x="380" y="530" text-anchor="middle" font-size="11" fill="#8FA7BA">the skill's numbered steps, or</text>
+<text x="380" y="543" text-anchor="middle" font-size="11" fill="#8FA7BA">the built-in's defined behavior</text>
+<path d="M550,518 L601,518" fill="none" stroke="#8FA7BA" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a-mu)"/>
+<text x="576" y="510" text-anchor="middle" font-size="10.5" fill="#8FA7BA">may call</text>
+<path d="M613,480 H750 V548 L742,556 H605 V488 Z" fill="url(#plate)" stroke="#8FA7BA" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text x="677" y="500" text-anchor="middle" font-size="11" font-weight="600" fill="#8FA7BA">optional</text>
+<text x="677" y="518" text-anchor="middle" font-size="11" fill="#8FA7BA">reviewer subagent</text>
+<text x="677" y="534" text-anchor="middle" font-size="11" fill="#8FA7BA">chained command</text>
+<text x="677" y="548" text-anchor="middle" font-size="11" fill="#8FA7BA" font-family="ui-monospace, Consolas, monospace">&amp;&amp;  /  ||</text>
+<path d="M380,548 L380,576" fill="none" stroke="#6FE3FF" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-cy)"/>
+<path class="flow" d="M380,548 L380,576" fill="none" stroke="#6FE3FF" stroke-width="1.8"/>
+<polygon points="380,580 470,618 380,656 290,618" fill="url(#plate)" stroke="#6FE3FF" stroke-width="1.5"/>
+<text x="380" y="614" text-anchor="middle" font-size="12.5" font-weight="600">Verify</text>
+<text x="380" y="630" text-anchor="middle" font-size="11" fill="#8FA7BA">run what can be run</text>
+<path d="M290,618 L180,618 L180,698" fill="none" stroke="#FF6B6B" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-rd)"/>
+<path class="flow" d="M290,618 L180,618 L180,698" fill="none" stroke="#FF6B6B" stroke-width="1.8"/>
+<text x="235" y="610" text-anchor="middle" font-size="11" fill="#FF6B6B">fail</text>
+<path d="M49,700 H320 V751 L311,760 H40 V709 Z" fill="#2B1719" stroke="#FF6B6B" stroke-width="1.5"/>
+<path d="M40,719 V709 L49,700 H61" fill="none" stroke="#FF6B6B" stroke-width="2"/>
+<text x="180" y="724" text-anchor="middle" font-size="12.5" font-weight="600">Report as not verified</text>
+<text x="180" y="742" text-anchor="middle" font-size="11" fill="#8FA7BA">an evolution also rolls back</text>
+<path d="M470,618 L690,618 L690,698" fill="none" stroke="#5CE6A1" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-gr)"/>
+<path class="flow" d="M470,618 L690,618 L690,698" fill="none" stroke="#5CE6A1" stroke-width="1.8"/>
+<path d="M535,618 L535,698" fill="none" stroke="#5CE6A1" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-gr)"/>
+<path class="flow" d="M535,618 L535,698" fill="none" stroke="#5CE6A1" stroke-width="1.8"/>
+<text x="502" y="610" text-anchor="middle" font-size="11" fill="#5CE6A1">pass</text>
+<path d="M459,700 H620 V751 L611,760 H450 V709 Z" fill="#12281F" stroke="#5CE6A1" stroke-width="1.5"/>
+<path d="M450,719 V709 L459,700 H471" fill="none" stroke="#5CE6A1" stroke-width="2"/>
+<text x="535" y="726" text-anchor="middle" font-size="12.5" font-weight="600">Log the decision</text>
+<text x="535" y="743" text-anchor="middle" font-size="11" fill="#8FA7BA">if significant (R13)</text>
+<path d="M639,700 H750 V751 L741,760 H630 V709 Z" fill="#12281F" stroke="#5CE6A1" stroke-width="1.5"/>
+<path d="M630,719 V709 L639,700 H651" fill="none" stroke="#5CE6A1" stroke-width="2"/>
+<text x="690" y="726" text-anchor="middle" font-size="12.5" font-weight="600">Write memory</text>
+<text x="690" y="743" text-anchor="middle" font-size="11" fill="#8FA7BA">through its gate</text>
+<path d="M180,760 L180,790 Q180,800 200,800 L360,800 Q380,800 380,818" fill="none" stroke="#6FE3FF" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-cy)"/>
+<path class="flow" d="M180,760 L180,790 Q180,800 200,800 L360,800 Q380,800 380,818" fill="none" stroke="#6FE3FF" stroke-width="1.8"/>
+<path d="M535,760 L535,790 Q535,800 515,800 L400,800 Q380,800 380,818" fill="none" stroke="#6FE3FF" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-cy)"/>
+<path class="flow" d="M535,760 L535,790 Q535,800 515,800 L400,800 Q380,800 380,818" fill="none" stroke="#6FE3FF" stroke-width="1.8"/>
+<path d="M690,760 L690,796 Q690,806 665,806 L400,806 Q380,806 380,818" fill="none" stroke="#6FE3FF" stroke-opacity="0.4" stroke-width="1.8"/>
+<path class="flow" d="M690,760 L690,796 Q690,806 665,806 L400,806 Q380,806 380,818" fill="none" stroke="#6FE3FF" stroke-width="1.8"/>
+<path d="M218,820 H550 V866 L542,874 H210 V828 Z" fill="url(#plate)" stroke="#6FE3FF" stroke-width="1.6"/>
+<path d="M210,838 V828 L218,820 H230" fill="none" stroke="#6FE3FF" stroke-width="2"/>
+<text x="380" y="843" text-anchor="middle" font-size="12.5" font-weight="600">Report the result to the user</text>
+<text x="380" y="860" text-anchor="middle" font-size="11" fill="#8FA7BA">as it is, without narrating alternatives</text>
+</g>
 </svg>

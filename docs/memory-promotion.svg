@@ -1,70 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 280" role="img"
-     font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1B2430"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 328" role="img"
+     font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#DCEBF5"
      aria-label="How a note becomes project knowledge. Working notes go into the branch's task file unchecked. On TASK_CLOSE or MEMORY_CONSOLIDATE each candidate fact passes two gates: is it still true in the code now, and was the change it describes actually accepted, with owner sign-off on startup archetypes and above. A fact that fails either gate stays in the task file. A fact that passes both is written to knowledge/*.md, which every later session trusts without re-checking. An entry later found wrong goes through MEMORY_AMEND and the same gate, never a silent edit.">
-  <title>How a note becomes project knowledge</title>
-  <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#5B6675"/>
-    </marker>
-    <marker id="arrPass" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#3F7D53"/>
-    </marker>
-    <marker id="arrFail" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#9C3B2E"/>
-    </marker>
-  </defs>
-
-  <rect x="1" y="1" width="758" height="278" rx="16" fill="#FFFFFF" stroke="#C9D2DC"/>
-
-  <!-- Task file -->
-  <rect x="20" y="58" width="130" height="64" rx="9" fill="#F7F9FC" stroke="#C9D2DC"/>
-  <text x="85" y="84" text-anchor="middle" font-size="11" font-weight="600" font-family="ui-monospace, Consolas, monospace">tasks/&lt;branch&gt;.md</text>
-  <text x="85" y="102" text-anchor="middle" font-size="11" fill="#5B6675">notes, unchecked</text>
-
-  <path d="M150,90 L226,90" stroke="#5B6675" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
-  <text x="188" y="72" text-anchor="middle" font-size="10.5" fill="#5B6675">on close or</text>
-  <text x="188" y="84" text-anchor="middle" font-size="10.5" fill="#5B6675">consolidate</text>
-
-  <!-- Gate 1 -->
-  <polygon points="230,90 290,48 350,90 290,132" fill="#FFFFFF" stroke="#5B6675" stroke-width="1.4"/>
-  <text x="290" y="86" text-anchor="middle" font-size="11.5" font-weight="600">still true</text>
-  <text x="290" y="101" text-anchor="middle" font-size="11.5" font-weight="600">in the code?</text>
-
-  <path d="M350,90 L406,90" stroke="#3F7D53" stroke-width="1.8" fill="none" marker-end="url(#arrPass)"/>
-  <text x="378" y="82" text-anchor="middle" font-size="11" fill="#3F7D53">yes</text>
-
-  <!-- Gate 2 -->
-  <text x="470" y="38" text-anchor="middle" font-size="10.5" fill="#5B6675">owner signs off (startup and up)</text>
-  <polygon points="410,90 470,48 530,90 470,132" fill="#FFFFFF" stroke="#5B6675" stroke-width="1.4"/>
-  <text x="470" y="86" text-anchor="middle" font-size="11.5" font-weight="600">change</text>
-  <text x="470" y="101" text-anchor="middle" font-size="11.5" font-weight="600">accepted?</text>
-
-  <path d="M530,90 L586,90" stroke="#3F7D53" stroke-width="1.8" fill="none" marker-end="url(#arrPass)"/>
-  <text x="558" y="82" text-anchor="middle" font-size="11" fill="#3F7D53">yes</text>
-
-  <!-- Knowledge -->
-  <rect x="590" y="56" width="150" height="68" rx="10" fill="#DFEEE3" stroke="#3F7D53" stroke-width="1.6"/>
-  <text x="665" y="80" text-anchor="middle" font-size="11" font-weight="600" font-family="ui-monospace, Consolas, monospace">knowledge/*.md</text>
-  <text x="665" y="98" text-anchor="middle" font-size="11" fill="#5B6675">trusted by every</text>
-  <text x="665" y="112" text-anchor="middle" font-size="11" fill="#5B6675">later session</text>
-
-  <!-- Fail paths -->
-  <g stroke="#9C3B2E" stroke-width="1.6" fill="none" marker-end="url(#arrFail)">
-    <path d="M290,132 L290,196"/>
-    <path d="M470,132 L470,196"/>
-  </g>
-  <text x="298" y="168" font-size="11" fill="#9C3B2E">no</text>
-  <text x="478" y="168" font-size="11" fill="#9C3B2E">no</text>
-
-  <rect x="230" y="200" width="300" height="40" rx="9" fill="#F4E1DD" stroke="#9C3B2E" stroke-width="1.4"/>
-  <text x="380" y="224" text-anchor="middle" font-size="11.5" font-weight="600">stays in the task file, not promoted</text>
-
-  <!-- Amend loop -->
-  <path d="M640,124 L640,196" stroke="#5B6675" stroke-width="1.4" fill="none" marker-end="url(#arr)"/>
-  <path d="M690,200 L690,128" stroke="#5B6675" stroke-width="1.4" fill="none" marker-end="url(#arr)"/>
-  <text x="632" y="164" text-anchor="end" font-size="10.5" fill="#5B6675">found wrong</text>
-  <text x="698" y="164" font-size="10.5" fill="#5B6675">same gate</text>
-  <rect x="590" y="200" width="150" height="56" rx="9" fill="#F7F9FC" stroke="#C9D2DC"/>
-  <text x="665" y="223" text-anchor="middle" font-size="11" font-weight="600" font-family="ui-monospace, Consolas, monospace">MEMORY_AMEND</text>
-  <text x="665" y="241" text-anchor="middle" font-size="10.5" fill="#5B6675">correct, move or remove</text>
+<title>How a note becomes project knowledge</title>
+<defs>
+<linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#05080C"/><stop offset="0.6" stop-color="#0B131C"/><stop offset="1" stop-color="#0F1B27"/></linearGradient>
+<linearGradient id="plate" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A2634"/><stop offset="1" stop-color="#0F1822"/></linearGradient>
+<radialGradient id="halo" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#6FE3FF" stop-opacity="0.30"/><stop offset="0.5" stop-color="#3BA7D6" stop-opacity="0.08"/><stop offset="1" stop-color="#3BA7D6" stop-opacity="0"/></radialGradient>
+<radialGradient id="hexFade" gradientUnits="userSpaceOnUse" cx="380" cy="138" r="468.0"><stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0.2"/></radialGradient>
+<pattern id="hex" width="24.25" height="42" patternUnits="userSpaceOnUse"><path d="M12.125,0 L24.25,7 M24.25,21 L12.125,28 L0,21 M0,7 L12.125,0 M12.125,28 V42 M0,7 V21" fill="none" stroke="#6FE3FF" stroke-opacity="0.14" stroke-width="1"/></pattern>
+<mask id="hexMask"><rect width="760" height="328" fill="url(#hexFade)"/></mask>
+<clipPath id="frame"><path d="M20,0 H760 V308 L740,328 H0 V20 Z"/></clipPath>
+<marker id="a-cy" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#6FE3FF"/></marker>
+<marker id="a-am" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FFB454"/></marker>
+<marker id="a-gr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5CE6A1"/></marker>
+<marker id="a-rd" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#FF6B6B"/></marker>
+<marker id="a-mu" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#8FA7BA"/></marker>
+<style>
+.flow { stroke-dasharray: 3 7; animation: flow 0.9s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -20; } }
+@media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+</style>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="760" height="328" fill="url(#bg)"/>
+<rect width="760" height="328" fill="url(#hex)" mask="url(#hexMask)"/>
+<circle cx="380" cy="138" r="260" fill="url(#halo)"/>
+</g>
+<path d="M20,0.75 H759.25 V307.7 L739.7,327.25 H0.75 V20.3 Z" fill="none" stroke="#6FE3FF" stroke-opacity="0.35" stroke-width="1.5"/>
+<path d="M0.75,60 V20.3 L20.3,0.75 H90" fill="none" stroke="#6FE3FF" stroke-width="2.5"/>
+<path d="M759.25,268 V307.7 L739.7,327.25 H670" fill="none" stroke="#6FE3FF" stroke-width="2.5"/>
+<path d="M30,24 L36,27.5 V34.5 L30,38 L24,34.5 V27.5 Z" fill="#6FE3FF"/>
+<text x="46" y="35" font-size="11" font-weight="600" letter-spacing="3" fill="#7C93A8" font-family="ui-monospace, Consolas, monospace">HOW A NOTE BECOMES KNOWLEDGE</text>
+<text x="734" y="38" text-anchor="end" font-size="20" font-weight="800" letter-spacing="4" fill="#E6FBFF">AIOS</text>
+<path d="M664,46 H734" stroke="#6FE3FF" stroke-width="2"/>
+<g transform="translate(0,48)">
+<path d="M28,58 H150 V114 L142,122 H20 V66 Z" fill="url(#plate)" stroke="#3E586E" stroke-width="1.2"/>
+<path d="M20,76 V66 L28,58 H40" fill="none" stroke="#6FE3FF" stroke-width="2"/>
+<text x="85" y="84" text-anchor="middle" font-size="11" font-weight="600" fill="#6FE3FF" font-family="ui-monospace, Consolas, monospace">tasks/&lt;branch&gt;.md</text>
+<text x="85" y="102" text-anchor="middle" font-size="11" fill="#8FA7BA">notes, unchecked</text>
+<path d="M150,90 L226,90" fill="none" stroke="#6FE3FF" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-cy)"/>
+<path class="flow" d="M150,90 L226,90" fill="none" stroke="#6FE3FF" stroke-width="1.8"/>
+<text x="188" y="72" text-anchor="middle" font-size="10.5" fill="#8FA7BA">on close or</text>
+<text x="188" y="84" text-anchor="middle" font-size="10.5" fill="#8FA7BA">consolidate</text>
+<polygon points="230,90 290,48 350,90 290,132" fill="url(#plate)" stroke="#6FE3FF" stroke-width="1.5"/>
+<text x="290" y="86" text-anchor="middle" font-size="11.5" font-weight="600">still true</text>
+<text x="290" y="101" text-anchor="middle" font-size="11.5" font-weight="600">in the code?</text>
+<path d="M350,90 L406,90" fill="none" stroke="#5CE6A1" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-gr)"/>
+<path class="flow" d="M350,90 L406,90" fill="none" stroke="#5CE6A1" stroke-width="1.8"/>
+<text x="378" y="82" text-anchor="middle" font-size="11" fill="#5CE6A1">yes</text>
+<text x="470" y="38" text-anchor="middle" font-size="10.5" fill="#8FA7BA">owner signs off (startup and up)</text>
+<polygon points="410,90 470,48 530,90 470,132" fill="url(#plate)" stroke="#6FE3FF" stroke-width="1.5"/>
+<text x="470" y="86" text-anchor="middle" font-size="11.5" font-weight="600">change</text>
+<text x="470" y="101" text-anchor="middle" font-size="11.5" font-weight="600">accepted?</text>
+<path d="M530,90 L586,90" fill="none" stroke="#5CE6A1" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-gr)"/>
+<path class="flow" d="M530,90 L586,90" fill="none" stroke="#5CE6A1" stroke-width="1.8"/>
+<text x="558" y="82" text-anchor="middle" font-size="11" fill="#5CE6A1">yes</text>
+<path d="M599,56 H740 V115 L731,124 H590 V65 Z" fill="#12281F" stroke="#5CE6A1" stroke-width="1.5"/>
+<path d="M590,75 V65 L599,56 H611" fill="none" stroke="#5CE6A1" stroke-width="2"/>
+<text x="665" y="80" text-anchor="middle" font-size="11" font-weight="600" fill="#E6FBFF" font-family="ui-monospace, Consolas, monospace">knowledge/*.md</text>
+<text x="665" y="98" text-anchor="middle" font-size="11" fill="#8FA7BA">trusted by every</text>
+<text x="665" y="112" text-anchor="middle" font-size="11" fill="#8FA7BA">later session</text>
+<path d="M290,132 L290,196" fill="none" stroke="#FF6B6B" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-rd)"/>
+<path class="flow" d="M290,132 L290,196" fill="none" stroke="#FF6B6B" stroke-width="1.8"/>
+<path d="M470,132 L470,196" fill="none" stroke="#FF6B6B" stroke-opacity="0.4" stroke-width="1.8" marker-end="url(#a-rd)"/>
+<path class="flow" d="M470,132 L470,196" fill="none" stroke="#FF6B6B" stroke-width="1.8"/>
+<text x="298" y="168" font-size="11" fill="#FF6B6B">no</text>
+<text x="478" y="168" font-size="11" fill="#FF6B6B">no</text>
+<path d="M239,200 H530 V231 L521,240 H230 V209 Z" fill="#2B1719" stroke="#FF6B6B" stroke-width="1.5"/>
+<path d="M230,219 V209 L239,200 H251" fill="none" stroke="#FF6B6B" stroke-width="2"/>
+<text x="380" y="224" text-anchor="middle" font-size="11.5" font-weight="600">stays in the task file, not promoted</text>
+<path d="M640,124 L640,196" fill="none" stroke="#8FA7BA" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a-mu)"/>
+<path d="M690,200 L690,128" fill="none" stroke="#8FA7BA" stroke-width="1.4" stroke-dasharray="4 3" marker-end="url(#a-mu)"/>
+<text x="632" y="164" text-anchor="end" font-size="10.5" fill="#8FA7BA">found wrong</text>
+<text x="698" y="164" font-size="10.5" fill="#8FA7BA">same gate</text>
+<path d="M598,200 H740 V248 L732,256 H590 V208 Z" fill="url(#plate)" stroke="#3E586E" stroke-width="1.2"/>
+<path d="M590,218 V208 L598,200 H610" fill="none" stroke="#6FE3FF" stroke-width="2"/>
+<text x="665" y="223" text-anchor="middle" font-size="11" font-weight="600" fill="#6FE3FF" font-family="ui-monospace, Consolas, monospace">MEMORY_AMEND</text>
+<text x="665" y="241" text-anchor="middle" font-size="10.5" fill="#8FA7BA">correct, move or remove</text>
+</g>
 </svg>

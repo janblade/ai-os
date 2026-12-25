@@ -1,58 +1,162 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" role="img"
-     font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#1B2430"
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 340" role="img"
+     font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="12" fill="#DCEBF5"
      aria-label="How AIOS works. Your AI coding agent reads a short bridge file such as AGENTS.md or CLAUDE.md, which points to BOOT.md, a small core of rules and pointers. From there the agent uses three things kept in your repository's .ai-os folder: rules, including a security checklist it runs before writing code; memory, holding decisions, project knowledge and per-branch task notes; and skills for planning, review, testing and more, loaded only when a command needs them. Everything is plain Markdown and JSON, committed with your code.">
   <title>How AIOS works</title>
   <defs>
-    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#5B6675"/>
-    </marker>
-    <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M0,0 L10,5 L0,10 z" fill="#2452A6"/>
-    </marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#05080C"/>
+      <stop offset="0.6" stop-color="#0B131C"/>
+      <stop offset="1" stop-color="#0F1B27"/>
+    </linearGradient>
+    <linearGradient id="plate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A2634"/>
+      <stop offset="1" stop-color="#0F1822"/>
+    </linearGradient>
+    <linearGradient id="corePlate" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#16303F"/>
+      <stop offset="1" stop-color="#0C1A26"/>
+    </linearGradient>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6FE3FF" stop-opacity="0.38"/>
+      <stop offset="0.5" stop-color="#3BA7D6" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#3BA7D6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lens" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.35" stop-color="#D6F8FF"/>
+      <stop offset="0.7" stop-color="#6FE3FF"/>
+      <stop offset="1" stop-color="#1E7FA8"/>
+    </radialGradient>
+    <linearGradient id="streak" gradientUnits="userSpaceOnUse" x1="352" y1="0" x2="536" y2="0">
+      <stop offset="0" stop-color="#6FE3FF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#E6FBFF" stop-opacity="0.95"/>
+      <stop offset="1" stop-color="#6FE3FF" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="hexFade" cx="0.585" cy="0.45" r="0.6">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.15"/>
+    </radialGradient>
+    <pattern id="hex" width="24.25" height="42" patternUnits="userSpaceOnUse">
+      <path d="M12.125,0 L24.25,7 M24.25,21 L12.125,28 L0,21 M0,7 L12.125,0 M12.125,28 V42 M0,7 V21"
+            fill="none" stroke="#6FE3FF" stroke-opacity="0.16" stroke-width="1"/>
+    </pattern>
+    <mask id="hexMask"><rect width="760" height="340" fill="url(#hexFade)"/></mask>
+    <filter id="glow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="5"/>
+    </filter>
+    <clipPath id="frame"><path d="M20,0 H760 V320 L740,340 H0 V20 Z"/></clipPath>
+    <style>
+      .flow { stroke-dasharray: 3 7; animation: flow 0.9s linear infinite; }
+      .eye { animation: eye 3.4s ease-in-out infinite; }
+      @keyframes flow { to { stroke-dashoffset: -20; } }
+      @keyframes eye { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .flow, .eye { animation: none; }
+        .packet { display: none; }
+      }
+    </style>
   </defs>
 
-  <rect x="1" y="1" width="758" height="298" rx="16" fill="#FFFFFF" stroke="#C9D2DC"/>
+  <!-- Hull -->
+  <g clip-path="url(#frame)">
+    <rect width="760" height="340" fill="url(#bg)"/>
+    <rect width="760" height="340" fill="url(#hex)" mask="url(#hexMask)"/>
+    <circle cx="444" cy="150" r="230" fill="url(#halo)"/>
+  </g>
+  <path d="M20,0.75 H759.25 V319.7 L739.7,339.25 H0.75 V20.3 Z" fill="none" stroke="#6FE3FF" stroke-opacity="0.35" stroke-width="1.5"/>
+  <path d="M0.75,60 V20.3 L20.3,0.75 H90" fill="none" stroke="#6FE3FF" stroke-width="2.5"/>
+  <path d="M759.25,280 V319.7 L739.7,339.25 H670" fill="none" stroke="#6FE3FF" stroke-width="2.5"/>
+
+  <!-- Header -->
+  <path d="M30,24 L36,27.5 V34.5 L30,38 L24,34.5 V27.5 Z" fill="#6FE3FF"/>
+  <text x="46" y="35" font-size="11" font-weight="600" letter-spacing="3" fill="#7C93A8" font-family="ui-monospace, Consolas, monospace">HOW IT WORKS</text>
+  <text x="734" y="38" text-anchor="end" font-size="20" font-weight="800" letter-spacing="4" fill="#E6FBFF">AIOS</text>
+  <path d="M664,46 H734" stroke="#6FE3FF" stroke-width="2"/>
 
   <!-- Agent -->
-  <rect x="20" y="105" width="126" height="64" rx="9" fill="#F7F9FC" stroke="#C9D2DC"/>
-  <text x="83" y="131" text-anchor="middle" font-weight="600">Your AI agent</text>
-  <text x="83" y="151" text-anchor="middle" font-size="11" fill="#5B6675">Claude Code, Cursor, …</text>
+  <path d="M30,130 H140 V190 L130,200 H20 V140 Z" fill="url(#plate)" stroke="#3E586E" stroke-width="1.2"/>
+  <path d="M20,152 V140 L30,130 H44" fill="none" stroke="#6FE3FF" stroke-width="2"/>
+  <text x="80" y="161" text-anchor="middle" font-size="13" font-weight="700">Your AI agent</text>
+  <text x="80" y="180" text-anchor="middle" font-size="10.5" fill="#7C93A8">Claude Code, Cursor, …</text>
 
-  <path d="M146,137 L196,137" stroke="#5B6675" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
-  <text x="170" y="129" text-anchor="middle" font-size="11" fill="#5B6675">reads</text>
+  <path d="M142,165 H180" stroke="#24516A" stroke-width="2" fill="none"/>
+  <path class="flow" d="M142,165 H180" stroke="#6FE3FF" stroke-width="2" fill="none"/>
+  <path d="M175,160 L181,165 L175,170" stroke="#6FE3FF" stroke-width="2" fill="none"/>
+  <text x="161" y="154" text-anchor="middle" font-size="10" fill="#7C93A8" font-family="ui-monospace, Consolas, monospace">reads</text>
 
   <!-- Bridge file -->
-  <rect x="200" y="105" width="150" height="64" rx="9" fill="#F7F9FC" stroke="#C9D2DC"/>
-  <text x="275" y="131" text-anchor="middle" font-weight="600">Bridge file</text>
-  <text x="275" y="151" text-anchor="middle" font-size="11" fill="#5B6675" font-family="ui-monospace, Consolas, monospace">AGENTS.md, CLAUDE.md</text>
+  <path d="M196,130 H326 V190 L316,200 H186 V140 Z" fill="url(#plate)" stroke="#3E586E" stroke-width="1.2"/>
+  <path d="M186,152 V140 L196,130 H210" fill="none" stroke="#6FE3FF" stroke-width="2"/>
+  <text x="256" y="161" text-anchor="middle" font-size="13" font-weight="700">Bridge file</text>
+  <text x="256" y="180" text-anchor="middle" font-size="10" fill="#6FE3FF" font-family="ui-monospace, Consolas, monospace">AGENTS.md, CLAUDE.md</text>
 
-  <path d="M350,137 L412,137" stroke="#5B6675" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
-  <text x="380" y="129" text-anchor="middle" font-size="11" fill="#5B6675">points to</text>
+  <path d="M328,165 H378" stroke="#24516A" stroke-width="2" fill="none"/>
+  <path class="flow" d="M328,165 H378" stroke="#6FE3FF" stroke-width="2" fill="none"/>
+  <path d="M373,160 L379,165 L373,170" stroke="#6FE3FF" stroke-width="2" fill="none"/>
+  <text x="353" y="154" text-anchor="middle" font-size="10" fill="#7C93A8" font-family="ui-monospace, Consolas, monospace">points to</text>
 
-  <!-- BOOT.md -->
-  <rect x="416" y="105" width="118" height="64" rx="9" fill="#FFFFFF" stroke="#1B2430" stroke-width="1.4"/>
-  <text x="475" y="131" text-anchor="middle" font-weight="700" font-family="ui-monospace, Consolas, monospace">BOOT.md</text>
-  <text x="475" y="151" text-anchor="middle" font-size="11" fill="#5B6675">small core + pointers</text>
+  <!-- BOOT.md: the core, with a single optic -->
+  <path d="M398,112 H504 V204 L490,218 H384 V126 Z" fill="url(#corePlate)" stroke="#6FE3FF" stroke-width="2"/>
+  <path d="M392,160 H496" stroke="#6FE3FF" stroke-opacity="0.25" stroke-width="1"/>
+  <rect x="352" y="135.2" width="184" height="1.6" fill="url(#streak)"/>
+  <circle class="eye" cx="444" cy="136" r="15" fill="#6FE3FF" filter="url(#glow)"/>
+  <circle cx="444" cy="136" r="13" fill="#08131C" stroke="#6FE3FF" stroke-width="1.5"/>
+  <circle cx="444" cy="136" r="9.5" fill="none" stroke="#6FE3FF" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="2 3"/>
+  <circle class="eye" cx="444" cy="136" r="6.5" fill="url(#lens)"/>
+  <text x="444" y="184" text-anchor="middle" font-size="16" font-weight="800" letter-spacing="1" font-family="ui-monospace, Consolas, monospace" fill="#FFFFFF">BOOT.md</text>
+  <text x="444" y="202" text-anchor="middle" font-size="10.5" fill="#A9C4D6">small core + pointers</text>
 
-  <!-- Arrows to the three stores -->
-  <path d="M534,125 C552,125 552,57 566,57" stroke="#2452A6" stroke-width="1.8" fill="none" marker-end="url(#arrBlue)"/>
-  <path d="M534,137 L566,137" stroke="#2452A6" stroke-width="1.8" fill="none" marker-end="url(#arrBlue)"/>
-  <path d="M534,149 C552,149 552,217 566,217" stroke="#2452A6" stroke-width="1.8" fill="none" marker-end="url(#arrBlue)"/>
+  <!-- Circuit traces to the three stores -->
+  <g fill="none" stroke="#24516A" stroke-width="2">
+    <path d="M506,150 H512 L520,142 V102 L528,94 H538"/>
+    <path d="M506,165 H538"/>
+    <path d="M506,180 H512 L520,188 V228 L528,236 H538"/>
+  </g>
+  <g fill="none" stroke="#6FE3FF" stroke-width="2">
+    <path id="toRules" class="flow" d="M506,150 H512 L520,142 V102 L528,94 H538"/>
+    <path id="toMemory" class="flow" d="M506,165 H538"/>
+    <path id="toSkills" class="flow" d="M506,180 H512 L520,188 V228 L528,236 H538"/>
+  </g>
+  <g class="packet" fill="#E6FBFF">
+    <rect x="-3" y="-3" width="6" height="6"><animateMotion dur="2.1s" repeatCount="indefinite"><mpath href="#toRules"/></animateMotion></rect>
+    <rect x="-3" y="-3" width="6" height="6"><animateMotion dur="2.1s" begin="0.7s" repeatCount="indefinite"><mpath href="#toMemory"/></animateMotion></rect>
+    <rect x="-3" y="-3" width="6" height="6"><animateMotion dur="2.1s" begin="1.4s" repeatCount="indefinite"><mpath href="#toSkills"/></animateMotion></rect>
+  </g>
 
   <!-- Rules -->
-  <rect x="570" y="26" width="170" height="62" rx="9" fill="#DDE7F7" stroke="#2452A6" stroke-width="1.4"/>
-  <text x="584" y="50" font-weight="700">Rules</text>
-  <text x="584" y="70" font-size="11" fill="#1B2430">a security checklist</text>
+  <path d="M550,62 H744 V116 L734,126 H540 V72 Z" fill="url(#plate)" stroke="#3E86A6" stroke-width="1.2"/>
+  <path d="M540,126 V72 L550,62" fill="none" stroke="#6FE3FF" stroke-width="2.5"/>
+  <path d="M570,76 L585.6,85 V103 L570,112 L554.4,103 V85 Z" fill="#6FE3FF" fill-opacity="0.10" stroke="#6FE3FF" stroke-opacity="0.6"/>
+  <path d="M570,84 L578,87 V93 C578,98 575,102 570,104 C565,102 562,98 562,93 V87 Z" fill="none" stroke="#6FE3FF" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M566.5,94 L569.3,96.8 L574,91.4" fill="none" stroke="#6FE3FF" stroke-width="1.6"/>
+  <text x="598" y="90" font-size="13" font-weight="800" letter-spacing="2.5" fill="#E6FBFF">RULES</text>
+  <text x="598" y="108" font-size="10.5" fill="#A9C4D6">a security checklist</text>
+  <text x="734" y="78" text-anchor="end" font-size="9" fill="#4E6B80" font-family="ui-monospace, Consolas, monospace">01</text>
 
   <!-- Memory -->
-  <rect x="570" y="106" width="170" height="62" rx="9" fill="#DDE7F7" stroke="#2452A6" stroke-width="1.4"/>
-  <text x="584" y="130" font-weight="700">Memory</text>
-  <text x="584" y="150" font-size="11" fill="#1B2430">decisions, knowledge, notes</text>
+  <path d="M550,133 H744 V187 L734,197 H540 V143 Z" fill="url(#plate)" stroke="#3E86A6" stroke-width="1.2"/>
+  <path d="M540,197 V143 L550,133" fill="none" stroke="#6FE3FF" stroke-width="2.5"/>
+  <path d="M570,147 L585.6,156 V174 L570,183 L554.4,174 V156 Z" fill="#6FE3FF" fill-opacity="0.10" stroke="#6FE3FF" stroke-opacity="0.6"/>
+  <g fill="none" stroke="#6FE3FF" stroke-width="1.6">
+    <ellipse cx="570" cy="158.5" rx="7" ry="2.8"/>
+    <path d="M563,158.5 V171.5 C563,173 566,174.3 570,174.3 C574,174.3 577,173 577,171.5 V158.5"/>
+    <path d="M563,165 C563,166.5 566,167.8 570,167.8 C574,167.8 577,166.5 577,165"/>
+  </g>
+  <text x="598" y="161" font-size="13" font-weight="800" letter-spacing="2.5" fill="#E6FBFF">MEMORY</text>
+  <text x="598" y="179" font-size="10.5" fill="#A9C4D6">decisions, knowledge, notes</text>
+  <text x="734" y="149" text-anchor="end" font-size="9" fill="#4E6B80" font-family="ui-monospace, Consolas, monospace">02</text>
 
   <!-- Skills -->
-  <rect x="570" y="186" width="170" height="62" rx="9" fill="#DDE7F7" stroke="#2452A6" stroke-width="1.4"/>
-  <text x="584" y="210" font-weight="700">Skills</text>
-  <text x="584" y="230" font-size="11" fill="#1B2430">plan, review, test: on demand</text>
+  <path d="M550,204 H744 V258 L734,268 H540 V214 Z" fill="url(#plate)" stroke="#3E86A6" stroke-width="1.2"/>
+  <path d="M540,268 V214 L550,204" fill="none" stroke="#6FE3FF" stroke-width="2.5"/>
+  <path d="M570,218 L585.6,227 V245 L570,254 L554.4,245 V227 Z" fill="#6FE3FF" fill-opacity="0.10" stroke="#6FE3FF" stroke-opacity="0.6"/>
+  <path d="M572,226 L564,237.5 H569.5 L568,246 L576,234.5 H570.5 Z" fill="#6FE3FF" fill-opacity="0.3" stroke="#6FE3FF" stroke-width="1.4" stroke-linejoin="round"/>
+  <text x="598" y="232" font-size="13" font-weight="800" letter-spacing="2.5" fill="#E6FBFF">SKILLS</text>
+  <text x="598" y="250" font-size="10.5" fill="#A9C4D6">plan, review, test: on demand</text>
+  <text x="734" y="220" text-anchor="end" font-size="9" fill="#4E6B80" font-family="ui-monospace, Consolas, monospace">03</text>
 
-  <text x="380" y="278" text-anchor="middle" font-size="11" fill="#5B6675">Plain Markdown and JSON in your repository's <tspan font-family="ui-monospace, Consolas, monospace">.ai-os/</tspan> folder, committed with your code.</text>
+  <!-- Footer -->
+  <path d="M40,300 H150" stroke="#6FE3FF" stroke-opacity="0.5" stroke-width="1"/>
+  <path d="M610,300 H720" stroke="#6FE3FF" stroke-opacity="0.5" stroke-width="1"/>
+  <text x="380" y="304" text-anchor="middle" font-size="11" fill="#A9C4D6">Plain Markdown and JSON in your repo's <tspan font-family="ui-monospace, Consolas, monospace" fill="#6FE3FF">.ai-os/</tspan> folder, committed with your code.</text>
 </svg>
