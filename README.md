@@ -4,6 +4,9 @@
 
 AIOS gives AI coding agents a set of rules, a security checklist they run before writing code, and a memory that lasts between sessions. The rules and memory are plain Markdown and JSON files inside your own repository, with a few small helper scripts. It installs on Claude Code, Codex, GitHub Copilot, Cursor, Windsurf and Antigravity/Gemini; so far only Claude Code has been tested in the real host ([details](#what-it-does-not-do)).
 
+<!-- The video is attached to the v2.16.1 release. Don't change this link on a version bump. -->
+[![Watch the two-minute showcase video](docs/showcase.jpg)](https://github.com/janblade/ai-os/releases/download/v2.16.1/aios-showcase.mp4)
+
 **[Install in three steps](#install)** · [What you get](#what-you-get) · [What it does not do](#what-it-does-not-do) · [Documentation](#documentation)
 
 <img src="docs/how-it-works.svg?v=2" alt="How AIOS works. Your AI coding agent reads a short bridge file such as AGENTS.md or CLAUDE.md, which points to BOOT.md, a small core of rules and pointers. From there the agent uses three things kept in your repository's .ai-os folder: rules, including a security checklist it runs before writing code; memory, holding decisions, project knowledge and per-branch task notes; and skills for planning, review, testing and more, loaded only when a command needs them. Everything is plain Markdown and JSON, committed with your code." width="100%">
@@ -18,16 +21,16 @@ AIOS keeps decisions, project knowledge and working notes in a `.ai-os/` folder 
 
 ## What it looks like
 
-One of the things AIOS stores is lessons: short instructions tied to a command, which the agent looks up when that command runs. We tested this with one lesson written in by hand ("run the tests with `-W error`") on a small project whose code raises a deprecation warning that a plain test run does not show.
+One of the things AIOS stores is lessons: short instructions tied to a command, which the agent looks up when that command runs. We tested this with one lesson written in by hand ("run the tests with `-W error`") on a small project whose code raises a deprecation warning. A plain test run prints that warning but still passes.
 
 | | Without the lesson | With the lesson |
 |---|---|---|
 | You say | "Run the tests" | "Run the tests" |
 | The agent runs | the plain test command | the tests with `-W error` |
-| The agent reports | "all 5 passed" | a failing run, caused by a deprecation warning |
-| Result | 0 of 2 runs surfaced it | 2 of 2 runs surfaced it |
+| The agent reports | "All 5 tests passed", with the deprecation as a side note | a failing run, caused by the deprecation |
+| Runs that failed on it | 0 of 2 | 2 of 2 |
 
-That is one project on Claude Code, with two valid runs each way (a third run without the lesson was blocked by the test harness and not counted): a small test, not a benchmark. In normal use, lessons are proposed from what went wrong in your own sessions, such as your corrections, and no lesson is saved until you approve it.
+AIOS was installed on both sides; only the lesson differed. That is one project on Claude Code, with two valid runs each way (a third run without the lesson was blocked by the test harness and not counted): a small test, not a benchmark. In normal use, lessons are proposed from what went wrong in your own sessions, such as your corrections, and no lesson is saved until you approve it.
 
 ## Install
 
@@ -94,4 +97,4 @@ MIT — see [LICENSE](LICENSE). Material adapted from other projects is credited
 
 ---
 
-*AIOS v2.16.0*
+*AIOS v2.16.1*
