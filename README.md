@@ -6,7 +6,7 @@ AIOS gives AI coding agents a set of rules, a security checklist they run before
 
 **[Install in three steps](#install)** · [What you get](#what-you-get) · [What it does not do](#what-it-does-not-do) · [Documentation](#documentation)
 
-<img src="docs/how-it-works.svg" alt="How AIOS works. Your AI coding agent reads a short bridge file such as AGENTS.md or CLAUDE.md, which points to BOOT.md, a small core of rules and pointers. From there the agent uses three things kept in your repository's .ai-os folder: rules, including a security checklist it runs before writing code; memory, holding decisions, project knowledge and per-branch task notes; and skills for planning, review, testing and more, loaded only when a command needs them. Everything is plain Markdown and JSON, committed with your code." width="100%">
+<img src="docs/how-it-works.svg?v=2" alt="How AIOS works. Your AI coding agent reads a short bridge file such as AGENTS.md or CLAUDE.md, which points to BOOT.md, a small core of rules and pointers. From there the agent uses three things kept in your repository's .ai-os folder: rules, including a security checklist it runs before writing code; memory, holding decisions, project knowledge and per-branch task notes; and skills for planning, review, testing and more, loaded only when a command needs them. Everything is plain Markdown and JSON, committed with your code." width="100%">
 
 ## The problem
 
@@ -51,14 +51,14 @@ The agent copies the `.ai-os/` folder into your project, merges a short bridge f
 
 | Say something like | Command | What happens |
 |---|---|---|
-| *"Let's plan a new user dashboard"* | `PLAN_BRAINSTORM` (`feature`) | Clarifies scope with a few questions before any code |
-| *"Write up the plan"* | `PLAN_WRITE` (`plan`) | Writes a step-by-step plan to `.ai-os/memory/plans/` |
-| *"Add a /health endpoint"* | `DEV_IMPLEMENT_REVIEWED` | Implements a small task, then a review pass (a separate reviewer where the host has subagents) |
-| *"Review my changes"* | `REVIEW` | Reviews a change through every lens that applies |
+| *"I want to add a user dashboard"* | `PLAN_BRAINSTORM` (`feature`) | Asks a few questions to settle the scope before any design or code |
+| *"Write the plan for it"* | `PLAN_WRITE` (`plan`) | Writes an ordered, step-by-step plan to `.ai-os/memory/plans/` |
+| *"Add a /health endpoint"* | `DEV_IMPLEMENT_REVIEWED` | Implements the task, then reviews it: a separate reviewer where the host has subagents, otherwise the same agent, labelled as such |
+| *"Review my changes"* | `REVIEW` | Checks the change for correctness, conventions, security, tests and over-engineering, plus UI and documentation checks when the change touches them |
 | *"Run the tests"* | `TEST_RUN` (`test`) | Runs the test suite |
-| *"I'm stuck in an error loop"* | `HEAL_DIAGNOSE` (`fix`) | Finds the root cause before any fix (the `fix` alias adds `--auto-repair`) |
-| *"Let's stop here for today"* | `WRAP` (`wrap`) | Saves where you left off |
-| *"I'm done with this branch"* | `TASK_CLOSE` (`close`) | Checks each note, promotes what is true and accepted to project knowledge, archives the task file |
+| *"Why does this test keep failing?"* | `HEAL_DIAGNOSE` | Finds the root cause before any fix. The `fix` alias runs it with `--auto-repair` |
+| *"Let's stop here for today"* | `WRAP` (`wrap`) | Saves a session summary and the next step, so the next session picks up from there |
+| *"I'm done with this branch"* | `TASK_CLOSE` (`close`) | Checks each note against the code, moves the ones that are still true and accepted into project knowledge, and archives the task file |
 
 The full list is in the [command reference](docs/commands.md).
 
@@ -92,4 +92,4 @@ MIT — see [LICENSE](LICENSE). Material adapted from other projects is credited
 
 ---
 
-*AIOS v2.15.4*
+*AIOS v2.15.5*

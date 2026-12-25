@@ -14,6 +14,14 @@ content shipped under a version number that already exists, which by precedent d
 would corrupt a little more on each pass. From v2.10.0 every publish gets its own version, so
 no new `(cont'd)` sections are added (EP-104).
 
+## v2.15.5 — Everyday commands reworded
+
+Migration action: ensure `manifest.json.ai_os_version` is `2.15.5`.
+
+- **README and docs pages only.** The Everyday commands table has clearer example
+  phrases and outcomes, and diagram links carry a `?v=2` suffix so browsers fetch the
+  redrawn images. Nothing in `.ai-os/` changes besides the version number.
+
 ## v2.15.4 — Diagrams redrawn
 
 Migration action: ensure `manifest.json.ai_os_version` is `2.15.4`.
