@@ -37,6 +37,8 @@ That is one project on Claude Code, with two valid runs each way (a third run wi
 
 The agent copies the `.ai-os/` folder into your project, merges a short bridge file into your existing agent rules without replacing them, and asks for your project name on first boot. It also adds a root `AGENTS.md`, a few `.gitignore` lines and, on Claude Code and Copilot, hook and settings files. Details and upgrading: [Install and upgrade](docs/install-and-upgrade.md).
 
+Each release also comes as two zips on the [Releases page](https://github.com/janblade/ai-os/releases): the full package, and a single-skill edition for hosts that load a `SKILL.md` folder, local-model hosts included. See [Downloads](docs/install-and-upgrade.md#downloads).
+
 ## What you get
 
 - **Memory that travels with the repository.** Decisions, project knowledge and per-branch task notes are files you commit. A note is checked against the current code, and against whether the change was accepted, before it becomes permanent. [Memory and learning](docs/memory-and-learning.md)
@@ -92,4 +94,4 @@ MIT — see [LICENSE](LICENSE). Material adapted from other projects is credited
 
 ---
 
-*AIOS v2.15.5*
+*AIOS v2.16.0*

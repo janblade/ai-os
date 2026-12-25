@@ -14,6 +14,17 @@ content shipped under a version number that already exists, which by precedent d
 would corrupt a little more on each pass. From v2.10.0 every publish gets its own version, so
 no new `(cont'd)` sections are added (EP-104).
 
+## v2.16.0 — Release zips and the single-skill edition
+
+Migration action: ensure `manifest.json.ai_os_version` is `2.16.0`.
+
+- **Downloads** (EP-121). Each release now comes as two zips on the public
+  repository's Releases page: `aios-<version>.zip`, the full package, and
+  `aios-skill-<version>.zip`, AIOS packed as one skill for hosts that load a `SKILL.md`
+  folder. The README and `docs/install-and-upgrade.md` describe both.
+- **Nothing to migrate.** The change is in this framework's own release procedure,
+  which is not shipped to installs. An installed project needs only the version number.
+
 ## v2.15.5 — Everyday commands reworded
 
 Migration action: ensure `manifest.json.ai_os_version` is `2.15.5`.

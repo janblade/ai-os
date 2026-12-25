@@ -271,7 +271,12 @@ applied evolution in this repo — the documented tail of `EVOLVE_APPLY` step 6.
    - `manifest.json.evolution_history.last_evolution` = the newest EP being released;
      `total_evolutions` incremented once per APPLIED EP that touched `.ai-os/` payload —
      an installer-doc-only or `README.md`-only EP consumes an EP-ID without bumping the
-     counter (EP-45/47/62 precedent).
+     counter (EP-45/47/62 precedent);
+   - the skill pack (EP-121): the single-skill edition is generated from `.ai-os/` by
+     `tools/pack/build_skill.py`, so most evolutions reach it on rebuild with no edit. An
+     EP that changed `BOOT.md` §2 or §10, a host hook, or the kernel-space path list →
+     update `tools/pack/SKILL.head.md` to match (it stands in for those parts), then
+     `python tests/test_skill_pack.py --record`. The test suite fails until this is done.
 3. **Version.** One bump per `PUBLISH`, not per EP (EP-104). Releasing without publishing →
    leave it. About to publish → one bump for everything since the last publish, at the
    highest level that applies:
@@ -330,7 +335,17 @@ via `INSTALL_PROMPT.md` Step 4's existing rules, reused rather than duplicated.
 5. **Commit & push.** Commit in the scratch clone — message names the version/EP range
    being shipped — and push to the public repo's `main`. No PR; mirrors `RELEASE`'s own
    straight-to-`main` convention.
-6. **Report** the public repo's URL and pushed commit SHA back to the user.
+6. **Pack and release** (EP-121). Run
+   `python tools/pack/pack_release.py <scratch clone> --out <scratch folder>`. It writes
+   two zips from the pushed commit: `aios-<version>.zip` (the full install package) and
+   `aios-skill-<version>.zip` (the single-skill edition, for hosts that load a `SKILL.md`
+   folder, local-model hosts included; built from the stripped `.ai-os/`, so project-only
+   commands are not in it). Create a GitHub Release `v<version>` on the public repo at the
+   pushed commit, with both zips attached and that version's `MIGRATIONS.md` section as
+   the notes. A release with that tag already exists → stop and report; never replace a
+   published release's files.
+7. **Report** the public repo's URL, the pushed commit SHA and the release URL back to
+   the user.
 
 Does not bump `manifest.json.ai_os_version` itself — that's `RELEASE` step 3's call,
 already made before `PUBLISH` runs.

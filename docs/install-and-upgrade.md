@@ -14,6 +14,23 @@ ai-os/
 └── README.md
 ```
 
+## Downloads
+
+Each release on the [Releases page](https://github.com/janblade/ai-os/releases) has two zips:
+
+| File | What it is | Use it when |
+|---|---|---|
+| `aios-<version>.zip` | The full package, the same files as cloning this repository | Your agent can read a multi-file folder and follow `INSTALL_PROMPT.md` |
+| `aios-skill-<version>.zip` | AIOS packed as one skill: a folder named `ai-os/` holding `SKILL.md` and its reference files | Your host loads skills from a `SKILL.md` folder, which includes several local-model hosts |
+
+To use the skill edition, unzip it into your host's skills folder so that `ai-os/SKILL.md` sits there. It differs from the full install in three ways:
+
+- The framework files stay inside the skill and are read-only. Your project's `.ai-os/` folder holds only its own memory, genome, manifest and progress log.
+- The skill's core is about the size of `BOOT.md`. Rules, skills and the command list are reference files, read only when a trigger calls for one.
+- No host hooks are shipped. The skill's own boot steps do their job.
+
+The skill edition is generated from the same files as the full package at every release. It is newer and has had far less use than the full install, and the test suite checks only that it builds.
+
 ## First-time installation
 1. Download or clone AIOS anywhere on your machine — it does **not** need to be inside your project. Leave it where it downloaded.
 2. Open your project in your AI editor or launch your terminal assistant.
